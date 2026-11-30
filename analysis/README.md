@@ -56,3 +56,62 @@ reports detected baseband modulation OBW90/95/99, with OBW95 used for the
 main figures and resource table. `baseband_modulation_bandwidth.csv` and
 `baseband_psd_npz/` retain all 75 IQ results and the sensitivity sweeps.
 The 35 kHz receive filter is not changed or applied to these saved IQ data.
+
+## Stage 3: distortion and equivalent-link identification
+
+Stage 3 uses only the saved BMP/GT/JSON pairs and 75 FC32 windows. The scripts
+write under `analysis/results/stage3/`; smoke output goes to
+`analysis/results/stage3_smoke/`. They do not run or change the receiver,
+decoder, transmitter, or 35 kHz filter. Run in this order:
+
+```bash
+python3 analysis/stage3_image.py --smoke
+python3 analysis/stage3_image.py
+python3 analysis/stage3_scene_units.py
+python3 analysis/stage3_iq.py --smoke
+python3 analysis/stage3_iq.py
+python3 analysis/stage3_iq_step_post.py
+python3 analysis/stage3_models.py --smoke
+python3 analysis/stage3_models.py
+python3 analysis/stage3_model_uncertainty.py
+python3 analysis/stage3_iq_models.py --smoke
+python3 analysis/stage3_iq_models.py
+python3 analysis/stage3_pattern_models.py --smoke
+python3 analysis/stage3_pattern_models.py
+python3 analysis/stage3_noise_model_validation.py
+MPLCONFIGDIR=/tmp/mpl-wireless-cam python3 analysis/stage3_summarize_plot.py
+```
+
+`stage3_image.py` streams all 135,000 image pairs and JSON files; it does not
+save per-pixel records. The 256×256 conditional gray counts and error
+histograms are sufficient statistics. Its 1–64-pixel lag diagnostics sample
+every 25th frame and every 32nd eligible within-row pixel; 2D error ACF/PSD
+uses one frame per original scene. Temporal error correlation uses a fixed
+one-in-eight grid of image pixels within each 100-frame scene. Separate
+`stage3_scene_units.py` supplies video-level bootstrap units and source
+autocorrelation controls.
+
+IQ analysis uses measured, acquisition-specific IF frequencies confirmed in
+Stage 2. Offline frequency removal, sample alignment and per-capture known
+calibration normalization are **identification operations**, not receive-chain
+changes. IQ amplitudes are arbitrary USRP units. A single flat-pattern IQ
+window per rate provides the long constant-level noise trace; Allan phase-rate
+deviation uses only averaging times supported by its 8 ms segment.
+`noise_spectrum_*ksps.npz` also contains the flat-pattern amplitude-residual,
+phase-residual, and phase-increment histograms with their bin edges.
+
+Saved-BMP model training uses 216 REDS scenes, tap selection uses 27 disjoint
+validation scenes, and final tests use 27 disjoint scenes. Random-pattern IQ
+and BMP FIR models use the first 120 rows for identification, the remaining
+120 rows for tap selection, and independent pattern/REDS IQ acquisitions for
+cross-capture validation. The correlated-residual model conditions on an
+already observed current-frame previous pixel and previous received frame;
+its error must not be read as autonomous prediction or recovery performance.
+
+`calibration_statistics.csv` includes `cal_change_rms`, the raw difference of
+absolute phase curves. Since frame-wide phase references are arbitrary, use
+the level-0-anchored `calibration_shape_change.csv` and
+`cal_shape_change_rms` columns in the summary tables for temporal claims.
+The published result stores this large per-frame table as
+`calibration_statistics.csv.gz`; `stage3_summarize_plot.py` reads either form.
+See `../ANALOG_ANALYSIS_STAGE3_REPORT.md` for definitions and limits.
