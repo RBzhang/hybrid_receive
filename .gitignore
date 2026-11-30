@@ -1,0 +1,5 @@
+receivedImage/
+__pycache__/
+*.pyc
+*.log
+*.tmp
