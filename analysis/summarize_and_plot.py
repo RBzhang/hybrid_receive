@@ -238,7 +238,7 @@ def plots(q,iq,patt,table,boots):
     ax.plot(n.index,n.values,marker="o",label="Natural images: median of 10")
     ax.plot(rnd.index,rnd.values,marker="s",label="Random pixels: one frame")
     ax.set(xlabel="Sampling rate (kSPS)",ylabel="Baseband modulation OBW95 (kHz)",xticks=RATES)
-    ax.text(.02,.02,"Separate captures; 200 kSPS carrier offsets differ",
+    ax.text(.02,.02,"Separate captures; comparison is descriptive",
             transform=ax.transAxes,fontsize=7,va="bottom")
     ax.legend(fontsize=8);save("11_natural_vs_random_pixels")
     # 12. Baseband modulation spectrogram; persistent IF and padding reference

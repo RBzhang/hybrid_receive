@@ -11,6 +11,12 @@ numeric tables, individual Welch PSDs and plot data are in
 [`analysis/results/`](analysis/results/); 15 English-labelled figures are
 exported as PDF, SVG and PNG in `analysis/results/figures/`.
 
+**200 kSPS capture update (2026-11-30):** The 10 selected REDS IQ and five
+test-pattern IQ triplets at this rate were replaced by a new acquisition.
+All IQ-dependent numbers and figures below use those current files, identified
+in `analysis/results/reacquired_200_iq_manifest.csv`. The separate 135,000-frame
+REDS quality baseline was not reacquired; its 200 kSPS row is unchanged.
+
 The smoke run checked four scenes with two file pairs per scene at each rate,
 JSON rate and frame-slot fields, and seven example IQ windows from the two
 independent acquisition sets.
@@ -99,16 +105,16 @@ reference 100,000-slot protocol and the JSON's *estimated* header location;
 the latter has filter/resampling delay. The row-marker context and time–frequency
 plot show their vicinity without claiming exact RF marker boundaries.
 
-The dominant target peak is observed directly, at approximately 50, 20, 150,
-200 and 250 kHz offset for the five **REDS** rate groups. The five 200 kSPS
-**test-pattern** captures instead peak at about 100 kHz. The other pattern
-groups have the same approximate offsets as REDS. The acquisition settings
-therefore differ across batches; the current GRC `if_freq` default cannot be
-substituted for historical RF settings. Natural-versus-random comparisons
-are descriptive across separate captures, especially at 200 kSPS.
+The dominant target peak is observed directly at approximately **50, 100,
+150, 200 and 250 kHz** for the five current REDS IQ groups; the current
+200 kSPS test-pattern IQ group also peaks near **100 kHz**. The earlier
+20 kHz REDS IQ observation belongs to the superseded capture batch and
+must not be used for these files. The current GRC `if_freq` default cannot
+replace per-file spectral verification. Natural-versus-random comparisons
+remain descriptive across separate captures.
 
 The strong line is the **deliberately inserted IF tone** used to avoid the
-USRP DC issue. Its frequency differs by rate and acquisition batch. The
+USRP DC issue. Its frequency differs by rate. The
 Stage-2 correction explicitly re-centers each measured Welch PSD to
 baseband using its verified IF and excludes the central IF line before
 measuring modulation bandwidth. See
@@ -137,13 +143,13 @@ OBW requires a stated treatment of receiver noise and persistent spurs:
 | REDS pixel rate (kSPS) | Measured IF (kHz) | Baseband modulation OBW90 (kHz) | Baseband modulation OBW95 (kHz) | Baseband modulation OBW99 (kHz) |
 |---:|---:|---:|---:|---:|
 | 100 | 50.05 | 15.11 | 19.83 | 66.45 |
-| 200 | 20.14 | 15.59 | 22.03 | 39.21 |
+| 200 | 100.10 | 13.18 | 17.00 | 24.27 |
 | 300 | 150.15 | 14.44 | 18.29 | 27.13 |
 | 400 | 199.89 | 15.44 | 18.90 | 26.73 |
 | 500 | 249.94 | 15.64 | 19.86 | 27.42 |
 
 Each entry is the median of 10 selected natural images, not 27,000 RF
-captures. The corrected OBW95 of the detected modulation is about 18–22
+captures. The corrected OBW95 of the detected modulation is about 17–20
 kHz across rates under a **fixed 1 kHz central notch**. OBW99 remains much
 more sensitive to the remote noise and interference tail; its apparent decline
 with sampling rate is not robust evidence of bandwidth narrowing. OBW95 is
@@ -186,10 +192,12 @@ rate and pattern. The 25 individual results are in `pattern_metrics.csv`;
 | Random gray: adjacent-pixel difference energy ratio | 0.0415 | 0.00054 |
 
 Flat-field row-band amplitude (95th minus 5th percentile of row means) is
-about 4.2–6.5 gray levels across rates; pixel-error horizontal lag-one
+about 4.8–6.5 gray levels in four rates but **46.5** in the reacquired
+200 kSPS flat field; pixel-error horizontal lag-one
 correlation rises from 0.46 to 0.97. A flat input therefore still leaves
 spatially structured receive error. The horizontal gradient remains nearly
-linear at all five rates, although intercept and pixel error vary. Vertical
+linear at all five rates, although the new 200 kSPS gradient has larger
+pixel error and a PSNR of **24.20 dB**. Vertical
 stripe plateau contrast falls greatly; the reported edge-width estimator is
 local to each observed transition and is non-monotone when the stripe no
 longer reaches full contrast, so it should not be interpreted as a hardware
@@ -211,10 +219,16 @@ rates, not measured delivery rates. The 35 kHz receive filter remains fixed.
 | Rate (kSPS) | Image-pixel time (s) | Content time (s) | Full frame (s) | Baseband payload modulation OBW95 (kHz) | Full-frame excess modulation OBW95 (kHz) | Mean PSNR (dB) | Mean SSIM |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 100 | 0.7680 | 0.7869 | 1.0000 | 19.83 | 18.26 | 23.61 | 0.682 |
-| 200 | 0.3840 | 0.4029 | 0.5000 | 22.03 | 18.78 | 21.38 | 0.553 |
+| 200 | 0.3840 | 0.4029 | 0.5000 | 17.00 | 15.77 | 21.38 | 0.553 |
 | 300 | 0.2560 | 0.2749 | 0.3333 | 18.29 | 16.72 | 20.35 | 0.486 |
 | 400 | 0.1920 | 0.2109 | 0.2500 | 18.90 | 16.80 | 19.64 | 0.439 |
 | 500 | 0.1536 | 0.1725 | 0.2000 | 19.86 | 17.12 | 19.17 | 0.411 |
+
+The bandwidth columns come from the selected IQ batch, while PSNR/SSIM
+come from the separate full REDS batch. In particular, the reacquired
+200 kSPS IQ and the unchanged full REDS images were **not simultaneous**;
+this table is resource accounting across datasets, not a per-frame
+bandwidth–quality causal measurement.
 
 `rate_bandwidth_quality.csv` and Stage-2
 `baseband_rate_quality_resource.csv` contain median PSNR, P5 PSNR, zero-fill

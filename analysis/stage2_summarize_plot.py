@@ -174,9 +174,10 @@ def plots(spatial,band,direction,iq,bb,fusion):
     # 4. Each capture is moved from its measured IF to a zero-centered PSD.
     # The intentionally inserted CW is removed before bandwidth measurement.
     fig,axes=plt.subplots(1,2,figsize=(9,3.5))
-    for kind,number,color,label in (("reds",1,"#176785","REDS, 20 kHz IF"),
-                                    ("pattern",5,"#a34a28","Random pattern, 100 kHz IF")):
+    for kind,number,color,label in (("reds",1,"#176785","REDS"),
+                                    ("pattern",5,"#a34a28","Random pattern")):
         z=np.load(DEST/"baseband_psd_npz"/f"{kind}_200_{number:04d}.npz")
+        label=f"{label}, {float(z['measured_if_hz'])/1000:.1f} kHz IF"
         f=z["baseband_frequency_hz"]/1000
         p=z["modulation_psd_w_hz"]
         smooth=np.convolve(p,np.ones(11)/11,mode="same")

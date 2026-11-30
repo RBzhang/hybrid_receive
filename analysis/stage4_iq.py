@@ -22,7 +22,7 @@ from analog_v2_protocol import BARKER13, BARKER7, chip_pixels_for_rate
 
 DEST = OUT / "stage4"
 NOMINAL_IF = {(100, "reds"): 50000, (100, "pattern"): 50000,
-              (200, "reds"): 20000, (200, "pattern"): 100000,
+              (200, "reds"): 100000, (200, "pattern"): 100000,
               (300, "reds"): 150000, (300, "pattern"): 150000,
               (400, "reds"): 200000, (400, "pattern"): 200000,
               (500, "reds"): 250000, (500, "pattern"): 250000}

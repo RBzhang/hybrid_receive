@@ -197,3 +197,36 @@ across five rates. GT-only edge screening is evaluated on the pre-existing 27
 independent test scenes and two independent test-pattern captures per rate;
 the directional model itself remains learned from Stage-4 training scenes.
 See `../ANALOG_ANALYSIS_STAGE5_REPORT.md` for definitions and limitations.
+
+## Reacquired 200 kSPS IQ (2026-11-30)
+
+The 10 selected REDS and five test-pattern IQ/BMP/JSON triplets at 200 kSPS
+were replaced by new captures. Run the read-only integrity and GT-order
+audit first; it writes SHA-256 hashes and pairing checks to
+`analysis/results/reacquired_200_iq_manifest.csv`:
+
+```bash
+python3 analysis/reacquired_200_iq_audit.py
+```
+
+Then rerun the IQ-dependent stages in order: Stage 1 `iq_spectrum.py`,
+`pattern_analysis.py`, `summarize_and_plot.py`; Stage 2
+`stage2_iq_reference.py`, `stage2_baseband_bandwidth.py`, `stage2_iq_post.py`,
+`stage2_summarize_plot.py`; Stage 3 `stage3_iq.py`,
+`stage3_iq_step_post.py`, `stage3_iq_models.py`, `stage3_pattern_models.py`,
+`stage3_summarize_plot.py`; Stage 4 `stage4_iq.py`,
+`stage4_timing_sensitivity.py`, `stage4_iq_recheck.py`, `stage4_bmp.py`,
+`stage4_summarize_plot.py`; Stage 5 `stage5_spur.py`, `stage5_steps.py`,
+`stage5_spur_subtract.py`, `stage5_models.py`, `stage5_quality_assoc.py`,
+`stage5_plot.py`. Plot scripts use the `MPLCONFIGDIR` setting shown above.
+All 75 IQ records are processed so cross-rate figures and summaries remain
+consistent. The full `receive_REDS` image set and its Stage 2 spatial and
+fusion results, Stage 3 full-frame pixel statistics, and Stage 4/5 saved-BMP
+FIR parameters do not depend on these replacement captures and were retained.
+
+Current 200 kSPS REDS and test-pattern IFs are both near **100 kHz**. The
+former REDS 20 kHz IF and inferred −26 kHz downconverted spur apply only to
+the superseded IQ batch. The current receiver-centered spur is near −6.1 kHz,
+so after DDC it is near −106 kHz for either 200 kSPS subset, outside the
+nominal 35 kHz baseband low-pass range. The raw captures themselves were not
+altered, and no receive images were regenerated.
