@@ -163,3 +163,37 @@ fallbacks for sparse strata learned only from training scenes. The independent
 test units are original REDS scenes, plus two separate test-pattern captures
 per rate. All models are GT-conditioned offline diagnostics. See
 `../ANALOG_ANALYSIS_STAGE4_REPORT.md` for results and limitations.
+
+## Stage 5: receiver-centered spur and final dynamics audit
+
+Stage 5 reads only the existing 75 pre-filter 5 MSPS FC32 captures, saved
+BMP/GT/JSON, and Stage-4 timing, step and group-continuous FIR results. It
+writes new data to `analysis/results/stage5/`, with a separate
+`analysis/results/stage5_smoke/` for the model smoke run. Run:
+
+```bash
+OPENBLAS_NUM_THREADS=1 python3 analysis/stage5_spur.py --smoke
+OPENBLAS_NUM_THREADS=1 python3 analysis/stage5_spur.py
+OPENBLAS_NUM_THREADS=1 python3 analysis/stage5_steps.py
+OPENBLAS_NUM_THREADS=1 python3 analysis/stage5_spur_subtract.py
+OPENBLAS_NUM_THREADS=1 python3 analysis/stage5_models.py --smoke
+OPENBLAS_NUM_THREADS=1 python3 analysis/stage5_models.py
+python3 analysis/stage5_quality_assoc.py
+MPLCONFIGDIR=/tmp/mpl-stage5 python3 analysis/stage5_plot.py
+```
+
+The IQ audit uses a **two-sided complex** 65,536-point Hann Welch PSD for all
+75 acquisitions, plus full group-window FFTs for the five flat-gray files.
+Zero padding interpolates group peaks but does not improve their Rayleigh
+resolution. Its fixed receiver-coordinate feature is a spectral bump rather
+than a proven phase-stable sinusoid. The optional subtraction fits a complex
+tone on one flat-group interval and evaluates held-out samples or nearby
+Barker edges. It is an offline diagnostic, never an online receiver setting.
+
+Step-method confidence intervals resample the 15 independent IQ captures per
+rate, with rising and falling events paired within captures. The group-FIR
+uncertainty resamples 216 training video scenes, using the same scene indices
+across five rates. GT-only edge screening is evaluated on the pre-existing 27
+independent test scenes and two independent test-pattern captures per rate;
+the directional model itself remains learned from Stage-4 training scenes.
+See `../ANALOG_ANALYSIS_STAGE5_REPORT.md` for definitions and limitations.
