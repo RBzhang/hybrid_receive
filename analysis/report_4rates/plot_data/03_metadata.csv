@@ -1,0 +1,17 @@
+series,x,y
+pilot_corr_min,100,-0.1221849405937098
+pilot_corr_min,300,-0.1074049905885604
+pilot_corr_min,400,-0.11282262370837913
+pilot_corr_min,500,-0.11284421326147413
+pilot_corr_mean,100,-0.2218217795935148
+pilot_corr_mean,300,-0.21533886055873555
+pilot_corr_mean,400,-0.21318164979832602
+pilot_corr_mean,500,-0.2039042654888645
+frequency_offset_hz,100,-0.010142470505652569
+frequency_offset_hz,300,0.008047455435245295
+frequency_offset_hz,400,-0.0025312489021269086
+frequency_offset_hz,500,0.0032812164413376405
+frequency_fit_residual_radians,100,0.0032282616849796065
+frequency_fit_residual_radians,300,-0.0036134487560766045
+frequency_fit_residual_radians,400,-0.0025693053457092295
+frequency_fit_residual_radians,500,-0.004561526598258244

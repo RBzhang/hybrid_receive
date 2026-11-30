@@ -1,0 +1,17 @@
+series,x,y
+Stripe contrast,100,0.8713899254798889
+Stripe contrast,300,0.33859965205192566
+Stripe contrast,400,0.24812209606170654
+Stripe contrast,500,0.18886055052280426
+Checker horizontal edge,100,0.8799313902854919
+Checker horizontal edge,300,0.6715024709701538
+Checker horizontal edge,400,0.5625858306884766
+Checker horizontal edge,500,0.4756593108177185
+Checker vertical edge,100,0.203256294131279
+Checker vertical edge,300,0.07572362571954727
+Checker vertical edge,400,0.05328197777271271
+Checker vertical edge,500,0.03936741501092911
+Random correlation,100,0.5840387614941507
+Random correlation,300,0.29243995939821343
+Random correlation,400,0.22690661189605152
+Random correlation,500,0.19304461483104074
