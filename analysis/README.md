@@ -115,3 +115,51 @@ the level-0-anchored `calibration_shape_change.csv` and
 The published result stores this large per-frame table as
 `calibration_statistics.csv.gz`; `stage3_summarize_plot.py` reads either form.
 See `../ANALOG_ANALYSIS_STAGE3_REPORT.md` for definitions and limits.
+
+## Stage 4: sample-level IQ dynamics and piecewise Barker timing
+
+Stage 4 reads only existing pre-filter 5 MSPS FC32, saved BMP/GT/JSON, and the
+Stage-3 model coefficients. It writes to `analysis/results/stage4/`; the IQ
+smoke run writes to `analysis/results/stage4_smoke/`. It never invokes the
+online receiver or its 35 kHz low-pass, re-decodes images, or trains a network.
+Run in order:
+
+```bash
+python3 analysis/stage4_iq.py --smoke
+python3 analysis/stage4_iq.py
+python3 analysis/stage4_timing_sensitivity.py
+python3 analysis/stage4_iq_recheck.py
+python3 analysis/stage4_ct_models.py
+OPENBLAS_NUM_THREADS=1 python3 analysis/stage4_bmp.py --smoke
+OPENBLAS_NUM_THREADS=1 python3 analysis/stage4_bmp.py
+MPLCONFIGDIR=/tmp/mpl-wireless-cam python3 analysis/stage4_summarize_plot.py
+```
+
+Each IQ capture uses its own Stage-2 measured carrier estimate and Stage-3
+zero-fill frequency refinement. `stage4_iq.baseband` applies the complex
+exponential at the original 5 MSPS rate **before** phase extraction or event
+averaging. The 5-us centered box average is used only to locate Barker rising
+edge crossings; no analysis filter is applied to the response or flat-noise
+samples. `timing_smoothing_sensitivity.csv` compares 0.2-, 5-, and 10-us
+timing boxes. The raw-IQ steps use 160-us Barker chips and a ±140-us event
+window, excluding the adjacent transition. Missing settling times are
+censored by this finite window.
+The IF phase comparison plot reconstructs its IF rotation from the extracted
+baseband phase plus the per-file estimated IF; no phase is extracted from raw
+IQ before DDC.
+
+The original single-scale Stage-3 IQ sampling has large late-frame errors in
+some captures. Stage-4 corrected marker and IQ-model results are written as
+separate files; Stage-3 results are retained. The 12 markers per capture are
+independently detected, and each adjacent pair supplies one timing segment.
+Captured IQ amplitude is in arbitrary USRP units, not RF power. The flat
+pattern has one capture per rate; its 12 groups are repeated intervals within
+that capture, not 12 independent wireless experiments.
+
+Saved-BMP group-continuous FIRs use all 216 training scenes; 27 validation
+and 27 test scenes remain disjoint. Natural-edge models condition on GT gray
+endpoint bins, signed direction, transition span and plateau length, with
+fallbacks for sparse strata learned only from training scenes. The independent
+test units are original REDS scenes, plus two separate test-pattern captures
+per rate. All models are GT-conditioned offline diagnostics. See
+`../ANALOG_ANALYSIS_STAGE4_REPORT.md` for results and limitations.
