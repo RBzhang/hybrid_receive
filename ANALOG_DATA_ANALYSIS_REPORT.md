@@ -11,7 +11,7 @@ numeric tables, individual Welch PSDs and plot data are in
 [`analysis/results/`](analysis/results/); 15 English-labelled figures are
 exported as PDF, SVG and PNG in `analysis/results/figures/`.
 
-**200 kSPS capture update (2026-11-30):** The 10 selected REDS IQ and five
+**200 kSPS capture update (2026-12-01):** The 10 selected REDS IQ and five
 test-pattern IQ triplets at this rate were replaced by a new acquisition.
 All IQ-dependent numbers and figures below use those current files, identified
 in `analysis/results/reacquired_200_iq_manifest.csv`. The separate 135,000-frame
@@ -143,13 +143,13 @@ OBW requires a stated treatment of receiver noise and persistent spurs:
 | REDS pixel rate (kSPS) | Measured IF (kHz) | Baseband modulation OBW90 (kHz) | Baseband modulation OBW95 (kHz) | Baseband modulation OBW99 (kHz) |
 |---:|---:|---:|---:|---:|
 | 100 | 50.05 | 15.11 | 19.83 | 66.45 |
-| 200 | 100.10 | 13.18 | 17.00 | 24.27 |
+| 200 | 100.10 | 14.83 | 19.34 | 30.47 |
 | 300 | 150.15 | 14.44 | 18.29 | 27.13 |
 | 400 | 199.89 | 15.44 | 18.90 | 26.73 |
 | 500 | 249.94 | 15.64 | 19.86 | 27.42 |
 
 Each entry is the median of 10 selected natural images, not 27,000 RF
-captures. The corrected OBW95 of the detected modulation is about 17–20
+captures. The corrected OBW95 of the detected modulation is about 18–20
 kHz across rates under a **fixed 1 kHz central notch**. OBW99 remains much
 more sensitive to the remote noise and interference tail; its apparent decline
 with sampling rate is not robust evidence of bandwidth narrowing. OBW95 is
@@ -192,12 +192,13 @@ rate and pattern. The 25 individual results are in `pattern_metrics.csv`;
 | Random gray: adjacent-pixel difference energy ratio | 0.0415 | 0.00054 |
 
 Flat-field row-band amplitude (95th minus 5th percentile of row means) is
-about 4.8–6.5 gray levels in four rates but **46.5** in the reacquired
-200 kSPS flat field; pixel-error horizontal lag-one
-correlation rises from 0.46 to 0.97. A flat input therefore still leaves
-spatially structured receive error. The horizontal gradient remains nearly
-linear at all five rates, although the new 200 kSPS gradient has larger
-pixel error and a PSNR of **24.20 dB**. Vertical
+about 4.7–6.5 gray levels across the five rates, including **6.3** in the
+reacquired 200 kSPS flat field. Its pixel-error horizontal lag-one
+correlation is **0.84**. A flat input therefore still leaves
+spatially structured receive error, but the earlier 46.5-level row-band
+outlier does not recur. The horizontal gradient remains nearly
+linear at all five rates; the new 200 kSPS gradient has fitted slope
+**1.017** and PSNR **29.35 dB**. Vertical
 stripe plateau contrast falls greatly; the reported edge-width estimator is
 local to each observed transition and is non-monotone when the stripe no
 longer reaches full contrast, so it should not be interpreted as a hardware
@@ -219,7 +220,7 @@ rates, not measured delivery rates. The 35 kHz receive filter remains fixed.
 | Rate (kSPS) | Image-pixel time (s) | Content time (s) | Full frame (s) | Baseband payload modulation OBW95 (kHz) | Full-frame excess modulation OBW95 (kHz) | Mean PSNR (dB) | Mean SSIM |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 100 | 0.7680 | 0.7869 | 1.0000 | 19.83 | 18.26 | 23.61 | 0.682 |
-| 200 | 0.3840 | 0.4029 | 0.5000 | 17.00 | 15.77 | 21.38 | 0.553 |
+| 200 | 0.3840 | 0.4029 | 0.5000 | 19.34 | 17.37 | 21.38 | 0.553 |
 | 300 | 0.2560 | 0.2749 | 0.3333 | 18.29 | 16.72 | 20.35 | 0.486 |
 | 400 | 0.1920 | 0.2109 | 0.2500 | 18.90 | 16.80 | 19.64 | 0.439 |
 | 500 | 0.1536 | 0.1725 | 0.2000 | 19.86 | 17.12 | 19.17 | 0.411 |

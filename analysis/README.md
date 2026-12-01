@@ -198,7 +198,7 @@ independent test scenes and two independent test-pattern captures per rate;
 the directional model itself remains learned from Stage-4 training scenes.
 See `../ANALOG_ANALYSIS_STAGE5_REPORT.md` for definitions and limitations.
 
-## Reacquired 200 kSPS IQ (2026-11-30)
+## Reacquired 200 kSPS IQ (2026-12-01)
 
 The 10 selected REDS and five test-pattern IQ/BMP/JSON triplets at 200 kSPS
 were replaced by new captures. Run the read-only integrity and GT-order

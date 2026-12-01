@@ -174,7 +174,7 @@ def summaries():
 
 def plots(d,m,t,st,bmp,unit,feat):
     plt.rcParams.update({"font.size":9,"axes.spines.top":False,"axes.spines.right":False})
-    # 1. IF vs baseband PSD for the two distinct 200-kSPS IF settings.
+    # 1. IF vs baseband PSD for REDS and pattern captures at 200 kSPS.
     fig,ax=plt.subplots(1,2,figsize=(9.5,3.4))
     for panel,kind in enumerate(("reds","pattern")):
         z=np.load(DEST/f"ddc_psd_200_{kind}_1.npz")
@@ -182,7 +182,7 @@ def plots(d,m,t,st,bmp,unit,feat):
         for name,label,color in (("raw_psd","Raw IF IQ","#a34a28"),
                                  ("baseband_psd","After per-file DDC","#176785")):
             p=z[name];ax[panel].plot(f,10*np.log10(p+1e-20),color=color,label=label)
-        ax[panel].set(xlim=(-30,130),xlabel="Frequency relative to USRP center (kHz)",
+        ax[panel].set(xlim=(-30,130),xlabel="Frequency on raw / DDC axes, respectively (kHz)",
                       ylabel="PSD (dB/Hz, arbitrary IQ units)",
                       title=f"200 kSPS {kind.upper()}")
     ax[0].legend(fontsize=7);save("01_raw_if_and_baseband_psd")
