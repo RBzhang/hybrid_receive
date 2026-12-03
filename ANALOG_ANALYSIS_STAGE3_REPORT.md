@@ -1,5 +1,7 @@
 # 真实模拟 Backscatter 链路深度失真辨识（Stage 3）
 
+电路设计与优化背景见 [BACKSCATTER_HARDWARE.md](BACKSCATTER_HARDWARE.md)。历史约 40° 的静态 VNA 相位范围及环形器优化实验为调相功能提供背景；本阶段九级 IQ 校准是接收等效响应，BMP FIR 则包含完整接收链，二者均不能独立标定某个器件。
+
 ## 数据、口径与边界
 
 本阶段读取现有 135,000 组 REDS 接收 BMP、配对 GT 和 JSON，以及 75 组

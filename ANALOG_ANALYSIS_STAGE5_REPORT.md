@@ -1,5 +1,7 @@
 # Stage 5：固定杂散与动态模型最终核查
 
+硬件设计演进与当前证据的关系见 [BACKSCATTER_HARDWARE.md](BACKSCATTER_HARDWARE.md)。原始 IQ Barker 动态和 BMP 共享幅频模型用于表征当前链路的剩余失真，不是环形器或变容二极管的独立器件级响应。
+
 ## 数据、口径与复现
 
 本阶段仅读取既有 **75 组滤波前 5 MSPS 复数 FC32**、对应 JSON/GT/BMP，

@@ -1,5 +1,7 @@
 # Existing analog v2 data analysis
 
+For the hardware design history and how circuit-level phase modulation relates to IF, protocol, and offline distortion metrics, see [Backscatter hardware](../BACKSCATTER_HARDWARE.md), [receiver implementation](../RECEIVER_IMPLEMENTATION.md), and [data guide](../RECEIVED_DATA_GUIDE.md). These scripts do not modify or independently characterize individual RF components.
+
 Run from repository root with Python 3, NumPy, Pillow, pandas and Matplotlib:
 
 ```bash

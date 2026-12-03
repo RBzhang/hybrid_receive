@@ -1,5 +1,7 @@
 # Hybrid Digital–Analog Backscatter Video: analysis of existing analog captures
 
+Hardware context: [Backscatter circuit design and optimization](BACKSCATTER_HARDWARE.md) documents the earlier static phase-span test, serial RF-switch translation limitation, and circulator-based mitigation. The measurements in this report characterize the current analog v2 link, not a paired hardware-topology comparison. Receiver processing is described in [RECEIVER_IMPLEMENTATION.md](RECEIVER_IMPLEMENTATION.md).
+
 ## Scope and reproducibility
 
 This report uses the existing 27,000 grayscale REDS GT frames, all 135,000

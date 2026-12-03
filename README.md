@@ -1,4 +1,4 @@
-# Hybrid digital–analog backscatter: measured analog data analysis
+# Hybrid digital–analog backscatter: hardware, receiver and measured data analysis
 
 This repository contains the analysis code, measured statistics, and paper
 figures for the existing analog backscatter video captures. The results use
@@ -6,10 +6,28 @@ figures for the existing analog backscatter video captures. The results use
 decoder JSON, plus 75 selected raw IQ windows. No receiver, 35 kHz receive
 filter, protocol, or decoder was changed to produce these results.
 
-Start with [the data guide](RECEIVED_DATA_GUIDE.md), the
-[first analysis report](ANALOG_DATA_ANALYSIS_REPORT.md), and the
-[second-stage report](ANALOG_ANALYSIS_STAGE2_REPORT.md). The full command
-sequence is in [analysis/README.md](analysis/README.md).
+## System and documentation map
+
+The research chain starts at the grayscale DAC/varactor reflection network,
+adds RF-switch frequency translation, and ends at the analog v2 receiver and
+measured-link analysis. The single-node capture–backscatter–receive–playback
+path is established; digital-keyframe and multi-node system benefits remain
+separate validation targets.
+
+| Document | Role |
+|---|---|
+| [Backscatter hardware design and optimization](BACKSCATTER_HARDWARE.md) | Original serial switch topology, measured phase-span compression, ADG901 comparison, circulator-based optimization, current hardware evidence and limitations |
+| [Receiver implementation](RECEIVER_IMPLEMENTATION.md) | USRP excitation, IF downconversion, fixed receive filter, timing and grayscale decoding |
+| [Protocol and data guide](RECEIVED_DATA_GUIDE.md) | Frame organization, capture provenance, BMP/JSON/FC32 pairing |
+| [Stage 1](ANALOG_DATA_ANALYSIS_REPORT.md) and [Stage 2](ANALOG_ANALYSIS_STAGE2_REPORT.md) | Image fidelity, modulation spectrum, spatial and temporal information |
+| [Stage 3](ANALOG_ANALYSIS_STAGE3_REPORT.md), [Stage 4](ANALOG_ANALYSIS_STAGE4_REPORT.md), [Stage 5](ANALOG_ANALYSIS_STAGE5_REPORT.md) | Static IQ response, distortion, timing, dynamic response and equivalent models |
+| [Reproduction commands](analysis/README.md) and [repository guide](GIT_REPOSITORY_GUIDE.md) | Offline analysis workflow and data availability |
+
+The hardware history and the current captured data are complementary evidence:
+the former documents the phase-range optimization, while the latter
+characterizes the remaining end-to-end distortion. The reported IQ IF is not
+the RF-switch translation clock. No hardware-component-only bandwidth is
+inferred from the BMP equivalent response.
 
 ## Data availability and reproduction
 
@@ -36,8 +54,8 @@ original captures are available. Smoke-test output files are omitted.
 
 ## Reading the frequency results
 
-The strong spectral line is an intentionally inserted, acquisition-specific
-intermediate-frequency tone. Each measured Welch PSD is recentered using its
+The strong spectral line is the acquisition-specific target IF carrier
+component. It need not be interpreted as a separate inserted pilot tone. Each measured Welch PSD is recentered using its
 verified IF, and the central line is excluded before reporting the detected
 baseband modulation bandwidth. The main bandwidth plots use modulation-only
 OBW95 under the stated noise, notch, and integration settings. Carrier-inclusive

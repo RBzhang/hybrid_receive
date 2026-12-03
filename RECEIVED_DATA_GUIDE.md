@@ -1,5 +1,7 @@
 # 模拟 v2 图像接收数据说明
 
+射频硬件的静态调相基准、串联频移问题及环形器优化见 [BACKSCATTER_HARDWARE.md](BACKSCATTER_HARDWARE.md)，接收实现见 [RECEIVER_IMPLEMENTATION.md](RECEIVER_IMPLEMENTATION.md)。本指南中的数据用于当前链路表征，不等同于不同硬件结构之间的配对实验。
+
 本文说明 `receivedImage/` 下的原图、接收图、解码元数据和 IQ 采样，以及它们与两套模拟 v2 接收流图的关系。统计基于当前目录实际文件；接收逻辑以 `pm_rx_analog_v2_gui.grc`、`pm_rx_analog_v2_iq_gui.grc`、`analog_v2_protocol.py`、`pm_rx_analog_v2.py` 和两个图像汇实现为准。这里的 **100～500 kSPS 是外部图像调制端的字节/像素速率**，不是 USRP 的 IQ 采样率；USRP RX 固定为 5 MSPS。
 
 ## 1. 数据目录和配对
