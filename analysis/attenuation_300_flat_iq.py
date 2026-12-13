@@ -1,4 +1,4 @@
-"""Stage-3-style raw-IQ flat-pattern amplitude and phase diagnostics.
+"""Stage-3-style 150 kHz-downconverted flat-pattern IQ diagnostics.
 
 Each record is a 4 ms center slice of one of the 12 constant-image groups.
 The measured IF is removed offline; no receiver filter or BMP reconstruction
@@ -15,13 +15,13 @@ import pandas as pd
 
 from analog_data_analysis import DATA
 from attenuation_300_images import DEST, LEVELS
+from attenuation_300_iq import DDC_HZ
 from iq_spectrum import FS
 from stage3_iq import baseband, refinement
 
 
 def run():
     DEST.mkdir(parents=True, exist_ok=True)
-    spectra = pd.read_csv(DEST / "iq_metrics.csv").set_index("source_id")
     rows = []
     chip = 48  # 160 us at 300 kSPS
     spp_nominal = FS / 300_000
@@ -32,8 +32,9 @@ def run():
             meta = json.loads(stem.with_suffix(".json").read_text())
             x = np.memmap(stem.with_suffix(".fc32"), dtype="<c8", mode="r")
             key = f"pattern_{db}dB_r{rep}_0001"
-            coarse = float(spectra.loc[key, "measured_if_hz"])
-            refined, delta = refinement(x, coarse, meta, 300)
+            # Start with the configured 150 kHz downconversion; remove only
+            # the small measured residual drift in constant padding.
+            refined, delta = refinement(x, DDC_HZ, meta, 300)
             hdr = int(meta["iq_capture"]["estimated_header_offset_in_file"])
             spp = spp_nominal * float(meta["last_samples_per_pixel"]) / 5
             byte = (13 + 9) * chip
@@ -56,7 +57,7 @@ def run():
                 half_phase_change = np.angle(np.exp(1j*(second-first)))
                 rows.append(dict(attenuation_db=db, repeat=rep, group=group,
                                  source_id=key, samples=len(z),
-                                 measured_if_hz=coarse, refined_if_hz=refined,
+                                 nominal_ddc_hz=DDC_HZ, refined_if_hz=refined,
                                  if_refinement_hz=delta,
                                  amplitude_mean=float(amp.mean()),
                                  amplitude_sd=float(amp.std()),

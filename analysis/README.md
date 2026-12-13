@@ -264,14 +264,17 @@ paired 0 dB differences resample 270 REDS scenes, not individual frames.
 `attenuation_300_manifest.py` verifies each IQ triplet and records SHA-256
 hashes and per-condition counts in `dataset_inventory.csv` and
 `iq_sha256_manifest.csv`.
-`attenuation_300_iq.py` reuses the Stage-1 Welch segmentation and Stage-2
-measured-IF recentering, carrier notch, padding subtraction and thresholded
-modulation OBW. It saves one PSD NPZ per IQ window. Pattern diagnostics use
-the known pattern order rather than nearest-image matching.
+`attenuation_300_iq.py` reuses the Stage-1 Welch segmentation but first
+mixes each raw 5 MSPS IQ window by the configured −150 kHz oscillator in the
+time domain. The resulting baseband PSD is used for the carrier notch,
+padding subtraction and thresholded modulation OBW. It saves one PSD NPZ per
+IQ window. Pattern diagnostics use the known pattern order rather than
+nearest-image matching.
 `attenuation_300_spatial.py` samples the first frame of each scene for error
-correlation and gray-conditioned bias; `attenuation_300_flat_iq.py` measures
-4 ms constant-image intervals in each of 12 groups of each flat-pattern
-capture. The three independent IQ runs, rather than the 12 repeated groups,
-define the capture-level replication. See
+correlation and gray-conditioned bias; `attenuation_300_flat_iq.py` starts
+from the same 150 kHz DDC, refines only the small residual IF in constant
+padding, then measures 4 ms constant-image intervals in each of 12 groups
+of each flat-pattern capture. The three independent IQ runs, rather than
+the 12 repeated groups, define the capture-level replication. See
 [`ATTENUATION_300KSPS_ANALYSIS_REPORT.md`](../ATTENUATION_300KSPS_ANALYSIS_REPORT.md)
 for results and the boundaries of interpretation.

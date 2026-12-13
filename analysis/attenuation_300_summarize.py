@@ -151,6 +151,7 @@ def run() -> None:
                                                "modulation_power_sample_units"]].median()
         iq_summary.append(dict(kind=kind, attenuation_db=db, windows=len(part),
                                runs=part.repeat.nunique(),
+                               ddc_frequency_hz=float(part.ddc_frequency_hz.median()),
                                measured_if_hz_median=float(part.measured_if_hz.median()),
                                measured_if_hz_min=float(part.measured_if_hz.min()),
                                measured_if_hz_max=float(part.measured_if_hz.max()),
@@ -262,12 +263,12 @@ def run() -> None:
     band = np.abs(F) <= 50_000
     for db in LEVELS:
         keys = iq[(iq.kind == "reds") & (iq.attenuation_db == db)].source_id
-        psds = [np.load(DEST / "psd_npz" / f"{key}.npz")["baseband_modulation_psd_w_hz"]
+        psds = [np.load(DEST / "psd_npz" / f"{key}.npz")["baseband_modulation_psd_sample2_hz"]
                 for key in keys]
         median = np.median(np.stack(psds), axis=0)
         ax.plot(F[band]/1000, 10*np.log10(np.maximum(median[band], 1e-18)),
                 label=f"{db} dB", lw=1)
-    ax.set(xlabel="Frequency relative to measured IF (kHz)",
+    ax.set(xlabel="Baseband frequency after 150 kHz DDC (kHz)",
            ylabel="Median payload-minus-padding PSD (dB sample²/Hz)")
     ax.grid(alpha=.25); ax.legend()
     savefig(fig, "07_reds_modulation_psd")

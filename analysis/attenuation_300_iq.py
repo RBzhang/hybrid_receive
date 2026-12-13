@@ -1,7 +1,8 @@
-"""Selected-frame, test-pattern and raw-IQ analysis at 300 kSPS.
+"""Selected-frame, test-pattern and 150 kHz-downconverted IQ analysis.
 
 Reuses the Stage-1 7x7 SSIM and test-pattern diagnostics, and the Stage-1/2
-Welch payload-minus-padding modulation-OBW method. All source data are read-only.
+Welch payload-minus-padding modulation-OBW method. Mixes the IQ samples to
+baseband before computing their PSD. All source data are read-only.
 """
 from __future__ import annotations
 
@@ -13,13 +14,33 @@ from pathlib import Path
 import numpy as np
 
 from analog_data_analysis import DATA, OUT, load_gray, metadata, metrics
-from iq_spectrum import F, FS, NFFT, PATTERNS, SELECTED, carrier, stage_centers, welch_at
+from iq_spectrum import (F, FS, NFFT, PATTERNS, SCALE, SELECTED, WIN,
+                         carrier, stage_centers, welch_at)
 from pattern_analysis import analyze
-from stage2_baseband_bandwidth import modulation_psd, remap_to_baseband, width
+from stage2_baseband_bandwidth import modulation_psd, width
 
 
 LEVELS = (0, 60, 70, 80, 90)
 DEST = OUT / "attenuation_300ksps"
+DDC_HZ = 150_000.0
+DDC_OSCILLATOR = np.exp(-2j * np.pi * DDC_HZ * np.arange(NFFT) / FS)
+
+
+def welch_ddc_at(x: np.ndarray, centers: np.ndarray) -> tuple[np.ndarray, int]:
+    """Mix each raw 5 MSPS IQ window by -150 kHz, then estimate its PSD.
+
+    A window-local oscillator phase is sufficient because Welch averages
+    squared FFT magnitudes; the absolute phase is used for the flat-IQ study.
+    """
+    starts = np.asarray(centers, dtype=np.int64) - NFFT // 2
+    starts = starts[(starts >= 0) & (starts + NFFT <= x.size)]
+    if not len(starts):
+        raise ValueError("no complete DDC Welch windows")
+    power = np.zeros(NFFT, dtype=np.float64)
+    for start in starts:
+        baseband = np.asarray(x[start:start + NFFT], dtype=np.complex128) * DDC_OSCILLATOR
+        power += np.abs(np.fft.fft(baseband * WIN)) ** 2
+    return np.fft.fftshift(power / (len(starts) * SCALE)), len(starts)
 
 
 def write_csv(path: Path, rows: list[dict]) -> None:
@@ -140,19 +161,18 @@ def run() -> None:
                     if not np.isfinite(x).all():
                         raise ValueError(f"non-finite IQ sample: {raw}")
                     centers, _ = stage_centers(meta, 300)
-                    payload, n_payload = welch_at(x, centers["payload"])
-                    padding, n_padding = welch_at(x, centers["padding"])
-                    full, n_full = welch_at(x, centers["full"])
-                    if_hz = carrier(payload)
-                    if not 100_000 < if_hz < 200_000:
+                    raw_payload, _ = welch_at(x, centers["payload"])
+                    if_hz = carrier(raw_payload)
+                    if abs(if_hz - DDC_HZ) > 5_000:
                         raise ValueError(f"unexpected measured IF {if_hz}: {raw}")
-                    pay_bb = remap_to_baseband(payload, if_hz)
-                    pad_bb = remap_to_baseband(padding, if_hz)
+                    pay_bb, n_payload = welch_ddc_at(x, centers["payload"])
+                    pad_bb, n_padding = welch_ddc_at(x, centers["padding"])
+                    full_bb, n_full = welch_ddc_at(x, centers["full"])
                     modulation, sigma = modulation_psd(pay_bb, pad_bb)
                     df = FS / NFFT
-                    carrier_bin = int(np.argmin(abs(F-if_hz)))
-                    off = abs(F-if_hz) > 700_000
-                    floor = float(np.median(padding[off]))
+                    carrier_bin = int(np.argmin(abs(F)))
+                    off = abs(F) > 700_000
+                    floor = float(np.median(pad_bb[off]))
                     spec = dict(attenuation_db=db, repeat=repeat, kind=kind,
                                 received_index=number, source_id=source_id,
                                 quality_pair=int(use_quality),
@@ -160,13 +180,14 @@ def run() -> None:
                                     np.diff(np.asarray(meta["calibration_phase_radians"],
                                                        dtype=float)) <= 0)),
                                 iq_samples=len(x), measured_if_hz=if_hz,
+                                ddc_frequency_hz=DDC_HZ,
                                 rx_center_frequency_hz=cap["rx_center_frequency_hz"],
                                 payload_windows=n_payload, padding_windows=n_padding,
                                 full_windows=n_full,
-                                payload_carrier_psd=payload[carrier_bin],
+                                payload_carrier_psd=pay_bb[carrier_bin],
                                 padding_noise_floor_psd=floor,
                                 carrier_to_padding_floor_db=10*math.log10(
-                                    max(payload[carrier_bin], 1e-300)/max(floor, 1e-300)),
+                                    max(pay_bb[carrier_bin], 1e-300)/max(floor, 1e-300)),
                                 modulation_noise_scale_psd=sigma,
                                 modulation_power_sample_units=modulation.sum()*df,
                                 raw_iq_rms_sample_units=float(
@@ -176,9 +197,12 @@ def run() -> None:
                     spec["modulation_detected"] = int(np.isfinite(spec["baseband_modulation_obw95_hz"]))
                     spectra.append(spec)
                     np.savez_compressed(psd_dir / f"{source_id}.npz", frequency_hz=F,
-                                        measured_if_hz=if_hz, payload_psd_w_hz=payload,
-                                        padding_psd_w_hz=padding, full_psd_w_hz=full,
-                                        baseband_modulation_psd_w_hz=modulation)
+                                        measured_if_hz=if_hz, ddc_frequency_hz=DDC_HZ,
+                                        raw_payload_psd_sample2_hz=raw_payload,
+                                        ddc_payload_psd_sample2_hz=pay_bb,
+                                        ddc_padding_psd_sample2_hz=pad_bb,
+                                        ddc_full_psd_sample2_hz=full_bb,
+                                        baseband_modulation_psd_sample2_hz=modulation)
                     tally[kind] += 1
                     if tally[kind] % 25 == 0:
                         print(f"{kind}: {tally[kind]} captures", flush=True)
