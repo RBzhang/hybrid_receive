@@ -1,0 +1,194 @@
+"""Selected-frame, test-pattern and raw-IQ analysis at 300 kSPS.
+
+Reuses the Stage-1 7x7 SSIM and test-pattern diagnostics, and the Stage-1/2
+Welch payload-minus-padding modulation-OBW method. All source data are read-only.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+
+from analog_data_analysis import DATA, OUT, load_gray, metadata, metrics
+from iq_spectrum import F, FS, NFFT, PATTERNS, SELECTED, carrier, stage_centers, welch_at
+from pattern_analysis import analyze
+from stage2_baseband_bandwidth import modulation_psd, remap_to_baseband, width
+
+
+LEVELS = (0, 60, 70, 80, 90)
+DEST = OUT / "attenuation_300ksps"
+
+
+def write_csv(path: Path, rows: list[dict]) -> None:
+    if not rows:
+        raise ValueError(f"no rows for {path}")
+    keys = list(dict.fromkeys(key for row in rows for key in row))
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=keys)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def selected_gt_match(rx: np.ndarray, references: list[np.ndarray]) -> tuple[int, float, float]:
+    # Content check only; ambiguous images are never assigned a GT for PSNR.
+    y = rx[::8, ::8].astype(np.float64).ravel()
+    y -= y.mean()
+    yn = np.linalg.norm(y)
+    scores = []
+    for ref in references:
+        x = ref[::8, ::8].astype(np.float64).ravel()
+        x -= x.mean()
+        scores.append(float(np.dot(x, y) / max(np.linalg.norm(x) * yn, 1e-12)))
+    order = np.argsort(scores)
+    return int(order[-1]) + 1, scores[order[-1]], scores[order[-2]]
+
+
+def run() -> None:
+    DEST.mkdir(parents=True, exist_ok=True)
+    psd_dir = DEST / "psd_npz"
+    psd_dir.mkdir(exist_ok=True)
+    refs = [load_gray(DATA / "GT_320x240" / rel) for rel in SELECTED]
+    patterns = [load_gray(DATA / "test_patterns_320x240" / rel) for rel in PATTERNS]
+    quality: list[dict] = []
+    pattern_rows: list[dict] = []
+    unpaired: list[dict] = []
+    spectra: list[dict] = []
+    tally = {"reds": 0, "pattern": 0}
+    for kind, top, reference in (("reds", "new_IQ_REDS_select", refs),
+                                 ("pattern", "new_IQ_test", patterns)):
+        for db in LEVELS:
+            for repeat in (1, 2, 3):
+                folder = DATA / top / (f"IQ_REDS_select_300KSPS_{db}dB_{repeat}"
+                                       if kind == "reds" else
+                                       f"IQ_test_300KSPS_{db}dB_{repeat}")
+                if not folder.is_dir():
+                    raise FileNotFoundError(folder)
+                for info in sorted(folder.glob("*.json")):
+                    stem = info.with_suffix("")
+                    number = int(stem.name.rsplit("_", 1)[-1])
+                    bmp, raw = stem.with_suffix(".bmp"), stem.with_suffix(".fc32")
+                    if not bmp.is_file() or not raw.is_file():
+                        raise FileNotFoundError(f"incomplete triple: {stem}")
+                    meta = json.loads(info.read_text())
+                    cap = meta.get("iq_capture", {})
+                    if (meta.get("pixel_rate_hz") != 300_000
+                            or cap.get("sample_rate_hz") != FS
+                            or not cap.get("window_complete")
+                            or raw.stat().st_size % 8
+                            or raw.stat().st_size // 8 !=
+                            cap["sample_index_end_exclusive"] - cap["sample_index_start"]):
+                        raise ValueError(f"bad IQ metadata or length: {stem}")
+                    rx = load_gray(bmp)
+                    source_id = f"{kind}_{db}dB_r{repeat}_{number:04d}"
+                    match_num = None
+                    match_corr = math.nan
+                    second_corr = math.nan
+                    use_quality = False
+                    reason = ""
+                    if kind == "reds":
+                        match_num, match_corr, second_corr = selected_gt_match(rx, refs)
+                        if db == 90 and repeat == 2:
+                            # This run has extra and misordered frames. Only
+                            # numbered, distinguishable captures get a GT;
+                            # index 0000 is an extra and stays out of quality
+                            # summaries even though it resembles GT 1.
+                            use_quality = (number >= 1 and match_corr >= .70
+                                           and match_corr - second_corr >= .15)
+                            reason = ("content_match_high_confidence" if use_quality
+                                      else "extra_0000" if number == 0
+                                      else "ambiguous_90db_repeat2")
+                        else:
+                            use_quality = 1 <= number <= 10 and match_num == number
+                            reason = "fixed_sequence_verified" if use_quality else "extra_or_mismatched"
+                        if use_quality:
+                            row = dict(attenuation_db=db, repeat=repeat,
+                                       received_index=number, gt_number=match_num,
+                                       gt_relative_path=SELECTED[match_num-1],
+                                       pairing_basis=reason, match_corr=match_corr,
+                                       match_second_corr=second_corr,
+                                       source_id=source_id)
+                            row.update(metrics(refs[match_num-1], rx))
+                            row.update(metadata(meta))
+                            quality.append(row)
+                        else:
+                            unpaired.append(dict(attenuation_db=db, repeat=repeat,
+                                                 received_index=number,
+                                                 best_gt_number=match_num,
+                                                 best_corr=match_corr,
+                                                 second_corr=second_corr,
+                                                 reason=reason, source_id=source_id))
+                    else:
+                        use_quality = 1 <= number <= 5
+                        if use_quality:
+                            row = dict(attenuation_db=db, repeat=repeat,
+                                       received_index=number, pattern=PATTERNS[number-1],
+                                       source_id=source_id)
+                            row.update(metrics(patterns[number-1], rx))
+                            row.update(metadata(meta))
+                            row.update(analyze(patterns[number-1], rx, number))
+                            pattern_rows.append(row)
+                        else:
+                            unpaired.append(dict(attenuation_db=db, repeat=repeat,
+                                                 received_index=number,
+                                                 reason="extra_pattern_frame",
+                                                 source_id=source_id))
+
+                    x = np.memmap(raw, dtype="<c8", mode="r")
+                    if not np.isfinite(x).all():
+                        raise ValueError(f"non-finite IQ sample: {raw}")
+                    centers, _ = stage_centers(meta, 300)
+                    payload, n_payload = welch_at(x, centers["payload"])
+                    padding, n_padding = welch_at(x, centers["padding"])
+                    full, n_full = welch_at(x, centers["full"])
+                    if_hz = carrier(payload)
+                    if not 100_000 < if_hz < 200_000:
+                        raise ValueError(f"unexpected measured IF {if_hz}: {raw}")
+                    pay_bb = remap_to_baseband(payload, if_hz)
+                    pad_bb = remap_to_baseband(padding, if_hz)
+                    modulation, sigma = modulation_psd(pay_bb, pad_bb)
+                    df = FS / NFFT
+                    carrier_bin = int(np.argmin(abs(F-if_hz)))
+                    off = abs(F-if_hz) > 700_000
+                    floor = float(np.median(padding[off]))
+                    spec = dict(attenuation_db=db, repeat=repeat, kind=kind,
+                                received_index=number, source_id=source_id,
+                                quality_pair=int(use_quality),
+                                calibration_nonpositive_steps=int(np.sum(
+                                    np.diff(np.asarray(meta["calibration_phase_radians"],
+                                                       dtype=float)) <= 0)),
+                                iq_samples=len(x), measured_if_hz=if_hz,
+                                rx_center_frequency_hz=cap["rx_center_frequency_hz"],
+                                payload_windows=n_payload, padding_windows=n_padding,
+                                full_windows=n_full,
+                                payload_carrier_psd=payload[carrier_bin],
+                                padding_noise_floor_psd=floor,
+                                carrier_to_padding_floor_db=10*math.log10(
+                                    max(payload[carrier_bin], 1e-300)/max(floor, 1e-300)),
+                                modulation_noise_scale_psd=sigma,
+                                modulation_power_sample_units=modulation.sum()*df,
+                                raw_iq_rms_sample_units=float(
+                                    np.sqrt(np.mean(abs(x[::16].astype(np.complex128))**2))))
+                    for pct in (.90, .95, .99):
+                        spec[f"baseband_modulation_obw{int(pct*100)}_hz"] = width(modulation, pct)
+                    spec["modulation_detected"] = int(np.isfinite(spec["baseband_modulation_obw95_hz"]))
+                    spectra.append(spec)
+                    np.savez_compressed(psd_dir / f"{source_id}.npz", frequency_hz=F,
+                                        measured_if_hz=if_hz, payload_psd_w_hz=payload,
+                                        padding_psd_w_hz=padding, full_psd_w_hz=full,
+                                        baseband_modulation_psd_w_hz=modulation)
+                    tally[kind] += 1
+                    if tally[kind] % 25 == 0:
+                        print(f"{kind}: {tally[kind]} captures", flush=True)
+    write_csv(DEST / "selected_image_metrics.csv", quality)
+    write_csv(DEST / "pattern_metrics.csv", pattern_rows)
+    write_csv(DEST / "unpaired_iq_frames.csv", unpaired)
+    write_csv(DEST / "iq_metrics.csv", spectra)
+    print(f"wrote quality={len(quality)}, patterns={len(pattern_rows)}, "
+          f"spectra={len(spectra)}, unpaired={len(unpaired)}", flush=True)
+
+
+if __name__ == "__main__":
+    run()

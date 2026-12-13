@@ -232,3 +232,46 @@ the superseded IQ batch. The current receiver-centered spur is near −6.1 kHz,
 so after DDC it is near −106 kHz for either 200 kSPS subset, outside the
 nominal 35 kHz baseband low-pass range. The raw captures themselves were not
 altered, and no receive images were regenerated.
+
+## 300 kSPS attenuation campaign (2026-12-13)
+
+The separate `receivedImage/newsample/`, `new_IQ_REDS_select/`, and
+`new_IQ_test/` trees contain five attenuation labels (0/60/70/80/90 dB).
+All five `newsample` conditions have the same 27,000 GT-relative BMP/JSON
+pairs. The selected REDS and test-pattern IQ conditions each have three
+acquisition runs; a few runs include extra index `0000`, and the second 90 dB
+REDS run has several ambiguous or shifted images. The analysis keeps these
+raw records, but only confidently paired selected images enter GT quality
+summaries. `unpaired_iq_frames.csv` documents every exclusion.
+
+Run these scripts from the project root. They read the raw data without
+altering it and write a separate `analysis/results/attenuation_300ksps/`
+directory, leaving the earlier five-rate results intact:
+
+```bash
+PYTHONPATH=analysis python3 analysis/attenuation_300_manifest.py
+PYTHONPATH=analysis python3 analysis/attenuation_300_images.py
+PYTHONPATH=analysis python3 analysis/attenuation_300_iq.py
+PYTHONPATH=analysis python3 analysis/attenuation_300_spatial.py
+PYTHONPATH=analysis python3 analysis/attenuation_300_flat_iq.py
+MPLCONFIGDIR=/tmp/mpl-attenuation PYTHONPATH=analysis \
+  python3 analysis/attenuation_300_summarize.py
+```
+
+`attenuation_300_images.py` reuses Stage-1 pixel metrics, including 7×7
+valid-window SSIM, on all 135,000 matched frames. Scene-level summaries and
+paired 0 dB differences resample 270 REDS scenes, not individual frames.
+`attenuation_300_manifest.py` verifies each IQ triplet and records SHA-256
+hashes and per-condition counts in `dataset_inventory.csv` and
+`iq_sha256_manifest.csv`.
+`attenuation_300_iq.py` reuses the Stage-1 Welch segmentation and Stage-2
+measured-IF recentering, carrier notch, padding subtraction and thresholded
+modulation OBW. It saves one PSD NPZ per IQ window. Pattern diagnostics use
+the known pattern order rather than nearest-image matching.
+`attenuation_300_spatial.py` samples the first frame of each scene for error
+correlation and gray-conditioned bias; `attenuation_300_flat_iq.py` measures
+4 ms constant-image intervals in each of 12 groups of each flat-pattern
+capture. The three independent IQ runs, rather than the 12 repeated groups,
+define the capture-level replication. See
+[`ATTENUATION_300KSPS_ANALYSIS_REPORT.md`](../ATTENUATION_300KSPS_ANALYSIS_REPORT.md)
+for results and the boundaries of interpretation.

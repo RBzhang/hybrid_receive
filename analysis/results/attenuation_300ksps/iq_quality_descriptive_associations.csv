@@ -1,0 +1,16 @@
+attenuation_db,metric,paired_frames,spearman_psnr
+0,carrier_to_padding_floor_db,30,0.07007786429365963
+0,modulation_power_sample_units,30,-0.8068965517241379
+0,baseband_modulation_obw95_hz,30,-0.7997775305895439
+60,carrier_to_padding_floor_db,30,-0.04471635150166852
+60,modulation_power_sample_units,30,-0.8117908787541713
+60,baseband_modulation_obw95_hz,30,-0.793103448275862
+70,carrier_to_padding_floor_db,30,-0.07897664071190211
+70,modulation_power_sample_units,30,-0.8082313681868742
+70,baseband_modulation_obw95_hz,30,-0.8171301446051168
+80,carrier_to_padding_floor_db,30,-0.04382647385984427
+80,modulation_power_sample_units,30,-0.8255839822024471
+80,baseband_modulation_obw95_hz,30,-0.8131256952169076
+90,carrier_to_padding_floor_db,26,0.2635897435897435
+90,modulation_power_sample_units,26,-0.6143589743589742
+90,baseband_modulation_obw95_hz,26,-0.7285470085470084
