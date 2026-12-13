@@ -76,6 +76,7 @@ def run() -> None:
     quality: list[dict] = []
     pattern_rows: list[dict] = []
     unpaired: list[dict] = []
+    excluded: list[dict] = []
     spectra: list[dict] = []
     tally = {"reds": 0, "pattern": 0}
     for kind, top, reference in (("reds", "new_IQ_REDS_select", refs),
@@ -87,6 +88,24 @@ def run() -> None:
                                        f"IQ_test_300KSPS_{db}dB_{repeat}")
                 if not folder.is_dir():
                     raise FileNotFoundError(folder)
+                if kind == "reds" and db == 90 and repeat == 2:
+                    # The complete acquisition has an ambiguous frame order.
+                    # Inventory it for provenance, but use none of its BMPs
+                    # or IQ windows in any quality or spectrum statistic.
+                    infos = sorted(folder.glob("*.json"))
+                    indices = sorted(int(p.stem.rsplit("_", 1)[-1]) for p in infos)
+                    if indices != list(range(11)):
+                        raise ValueError(f"unexpected excluded acquisition inventory: {folder}")
+                    for number in indices:
+                        stem = folder / f"received_analog_v2_{number:04d}"
+                        if not all(stem.with_suffix(ext).is_file()
+                                   for ext in (".json", ".bmp", ".fc32")):
+                            raise FileNotFoundError(f"incomplete excluded triplet: {stem}")
+                        excluded.append(dict(attenuation_db=db, repeat=repeat,
+                                             received_index=number,
+                                             source_id=f"reds_{db}dB_r{repeat}_{number:04d}",
+                                             reason="ambiguous_frame_order_entire_acquisition"))
+                    continue
                 for info in sorted(folder.glob("*.json")):
                     stem = info.with_suffix("")
                     number = int(stem.name.rsplit("_", 1)[-1])
@@ -111,19 +130,8 @@ def run() -> None:
                     reason = ""
                     if kind == "reds":
                         match_num, match_corr, second_corr = selected_gt_match(rx, refs)
-                        if db == 90 and repeat == 2:
-                            # This run has extra and misordered frames. Only
-                            # numbered, distinguishable captures get a GT;
-                            # index 0000 is an extra and stays out of quality
-                            # summaries even though it resembles GT 1.
-                            use_quality = (number >= 1 and match_corr >= .70
-                                           and match_corr - second_corr >= .15)
-                            reason = ("content_match_high_confidence" if use_quality
-                                      else "extra_0000" if number == 0
-                                      else "ambiguous_90db_repeat2")
-                        else:
-                            use_quality = 1 <= number <= 10 and match_num == number
-                            reason = "fixed_sequence_verified" if use_quality else "extra_or_mismatched"
+                        use_quality = 1 <= number <= 10 and match_num == number
+                        reason = "fixed_sequence_verified" if use_quality else "extra_or_mismatched"
                         if use_quality:
                             row = dict(attenuation_db=db, repeat=repeat,
                                        received_index=number, gt_number=match_num,
@@ -209,9 +217,13 @@ def run() -> None:
     write_csv(DEST / "selected_image_metrics.csv", quality)
     write_csv(DEST / "pattern_metrics.csv", pattern_rows)
     write_csv(DEST / "unpaired_iq_frames.csv", unpaired)
+    write_csv(DEST / "excluded_acquisition_iq.csv", excluded)
     write_csv(DEST / "iq_metrics.csv", spectra)
+    for stale in psd_dir.glob("reds_90dB_r2_*.npz"):
+        stale.unlink()
     print(f"wrote quality={len(quality)}, patterns={len(pattern_rows)}, "
-          f"spectra={len(spectra)}, unpaired={len(unpaired)}", flush=True)
+          f"spectra={len(spectra)}, unpaired={len(unpaired)}, "
+          f"excluded_acquisition={len(excluded)}", flush=True)
 
 
 if __name__ == "__main__":

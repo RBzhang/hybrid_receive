@@ -11,6 +11,6 @@ attenuation_db,metric,paired_frames,spearman_psnr
 80,carrier_to_padding_floor_db,30,-0.064293659621802
 80,modulation_power_sample_units,30,-0.8117908787541713
 80,baseband_modulation_obw95_hz,30,-0.7993325917686318
-90,carrier_to_padding_floor_db,26,0.1699145299145299
-90,modulation_power_sample_units,26,-0.6143589743589742
-90,baseband_modulation_obw95_hz,26,-0.7449572649572649
+90,carrier_to_padding_floor_db,20,0.34586466165413526
+90,modulation_power_sample_units,20,-0.6977443609022556
+90,baseband_modulation_obw95_hz,20,-0.7774436090225564

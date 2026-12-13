@@ -238,11 +238,13 @@ altered, and no receive images were regenerated.
 The separate `receivedImage/newsample/`, `new_IQ_REDS_select/`, and
 `new_IQ_test/` trees contain five attenuation labels (0/60/70/80/90 dB).
 All five `newsample` conditions have the same 27,000 GT-relative BMP/JSON
-pairs. The selected REDS and test-pattern IQ conditions each have three
-acquisition runs; a few runs include extra index `0000`, and the second 90 dB
-REDS run has several ambiguous or shifted images. The analysis keeps these
-raw records, but only confidently paired selected images enter GT quality
-summaries. `unpaired_iq_frames.csv` documents every exclusion.
+pairs. The selected REDS and test-pattern IQ conditions each have three raw
+acquisition runs; a few runs include extra index `0000`. The second 90 dB
+REDS run has ambiguous frame order, so its entire 11-triplet acquisition is
+excluded from selected-image quality and IQ spectrum analysis. It remains in
+the read-only inventory and SHA-256 manifest; `excluded_acquisition_iq.csv`
+lists the excluded sources. `unpaired_iq_frames.csv` lists the extra frames
+in retained runs that have IQ metrics but no GT quality metrics.
 
 Run these scripts from the project root. They read the raw data without
 altering it and write a separate `analysis/results/attenuation_300ksps/`

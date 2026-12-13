@@ -7,18 +7,18 @@
 | 数据 | 每档记录 | 五档总数 | 用途 |
 |---|---:|---:|---|
 | 全量 REDS：GT 对应 BMP/JSON | 270 场景 × 100 帧 = 27,000 | 135,000 帧 | 主图像质量、解码元数据、空间误差 |
-| 选定 REDS：3 次采集 × 10 张 | 通常 30 组；90 dB 为 32 组 | 152 组 IQ/BMP/JSON | 有可信 GT 配对的图像质量；全部 IQ 用于频谱 |
+| 选定 REDS：3 次原始采集 × 10 张 | 通常 30 组；90 dB 为 32 组 | 152 组 IQ/BMP/JSON；其中 141 组纳入 IQ 分析 | 可信 GT 配对的图像质量、保留采集的 IQ 频谱 |
 | 五种测试图：3 次采集 × 5 张 | 通常 15 组；0、70 dB 各多 1 组 | 77 组 IQ/BMP/JSON | 图案响应；全部 IQ 用于频谱 |
 
-229 组 IQ 三件套均存在，IQ 字节数与 JSON 中的样本区间一致，`window_complete=true`，样本均为有限复数。SHA-256 清单见 [`iq_sha256_manifest.csv`](analysis/results/attenuation_300ksps/iq_sha256_manifest.csv)，逐档清点见 [`dataset_inventory.csv`](analysis/results/attenuation_300ksps/dataset_inventory.csv)。全量 REDS 的五档具有相同的 27,000 个 GT 相对路径、相同尺寸 320×240、蛇形扫描元数据，故可以逐帧配对。
+229 组原始 IQ 三件套均存在，IQ 字节数与 JSON 中的样本区间一致，`window_complete=true`，样本均为有限复数；按下述采集排除规则，**218 组纳入 IQ 分析**。SHA-256 清单见 [`iq_sha256_manifest.csv`](analysis/results/attenuation_300ksps/iq_sha256_manifest.csv)，逐档清点见 [`dataset_inventory.csv`](analysis/results/attenuation_300ksps/dataset_inventory.csv)。全量 REDS 的五档具有相同的 27,000 个 GT 相对路径、相同尺寸 320×240、蛇形扫描元数据，故可以逐帧配对。
 
 90 dB 全量目录中有 275 个路径在采集记录中标为补采/重发来源，其中 273 个来自 V1、2 个来自 V2；现有全量目录是在这些记录替换后组成的完整集合。这 **不是** 90 dB 链路丢帧率。来源路径见 [`300KSPS_90dB_retransmission_sources.csv`](analysis/300KSPS_90dB_retransmission_sources.csv)。
 
-选定 REDS 的 90 dB 第 2 次采集出现帧序或内容歧义：`0001`—`0004` 无法可靠配对，`0005`—`0010` 可配对到预期 GT 4—9；该次及第 3 次采集的 `0000` 为额外记录。另有两组测试图 `0000`。这些共 8 组不进入图像质量统计，仍进入 IQ 统计；详见 [`unpaired_iq_frames.csv`](analysis/results/attenuation_300ksps/unpaired_iq_frames.csv)。因此选定 REDS 的质量统计为 0—80 dB 每档 30 张、90 dB 26 张。测试图只按预设图案顺序配对，避免用最小 MSE 把受损图案误配到恒灰图。
+选定 REDS 的 **90 dB 第 2 次采集整次排除**：其 11 组记录（`0000`—`0010`）因帧序歧义均不进入选定图像质量、IQ 频谱、相关性或相应图表，排除清单见 [`excluded_acquisition_iq.csv`](analysis/results/attenuation_300ksps/excluded_acquisition_iq.csv)。这些原始文件保留在清点与 SHA-256 清单中。90 dB 第 3 次采集的额外 `0000` 和两组测试图 `0000` 仍进入 IQ 频谱，但因无可靠 GT 配对而不进入图像质量；见 [`unpaired_iq_frames.csv`](analysis/results/attenuation_300ksps/unpaired_iq_frames.csv)。因此选定 REDS 的图像质量统计为 0—80 dB 每档 30 张、90 dB **20 张**。测试图只按预设图案顺序配对，避免用最小 MSE 把受损图案误配到恒灰图。
 
 ## 2. 分析口径
 
-沿用前期 Stage 1 的同一灰度图指标：PSNR、7×7 有效窗口 SSIM、MAE、低/高频 RMSE、梯度保留量和相邻帧时间差误差；GT 与接收 BMP 按相对路径或已核实的选定序号配对。PSNR/SSIM 是对各帧分别计算后取平均，因此与“平均 MSE 再求 PSNR”不同。全量数据以 **270 个场景** 为重采样单位，3,000 次 bootstrap 给出 95% 区间；同一场景在五档中的均值配对相减。区间反映场景抽样差异，不包括采集日期、硬件条件或补采决策带来的系统误差。选定 10 张图的区间以图像内容为单位重采样，三次采集先在各内容内平均。
+沿用前期 Stage 1 的同一灰度图指标：PSNR、7×7 有效窗口 SSIM、MAE、低/高频 RMSE、梯度保留量和相邻帧时间差误差；GT 与接收 BMP 按相对路径或已核实的选定序号配对。PSNR/SSIM 是对各帧分别计算后取平均，因此与“平均 MSE 再求 PSNR”不同。全量数据以 **270 个场景** 为重采样单位，3,000 次 bootstrap 给出 95% 区间；同一场景在五档中的均值配对相减。区间反映场景抽样差异，不包括采集日期、硬件条件或补采决策带来的系统误差。选定 10 张图的区间以图像内容为单位重采样，先在各内容内平均纳入的采集：0—80 dB 各 3 次，90 dB 为第 1、3 次共 2 次。
 
 IQ 方法沿用前期 Stage 1/2 的时窗和带宽口径，但首先对 **5 MSPS 原始复数 IQ 作 150 kHz 时域下变频**：`z[n] = IQ[n] × exp(−j2π × 150000 × n / 5000000)`。按采集元数据定位有效图像和 padding，分别对下变频后的样本作 16,384 点 Welch PSD；去除基带载波附近 ±1 kHz，扣除 padding 谱并按 5 倍噪声尺度检测调制频谱，再在 ±100 kHz 范围求 90/95/99% 占用带宽。恒灰相位诊断同样从 150 kHz 下变频开始，再用恒值区间细估小的残余频偏。原始 IQ 的载波峰只用于核验中频位置，不参与基带频谱的频率轴平移。频谱功率使用原始 IQ 数字样本单位，未校准为天线端瓦特或 dBm；载波/噪底比也不是解调后图像 SNR。每个 IQ 文件的频谱在 [`psd_npz/`](analysis/results/attenuation_300ksps/psd_npz/) 中留存。
 
@@ -48,9 +48,9 @@ IQ 方法沿用前期 Stage 1/2 的时窗和带宽口径，但首先对 **5 MSPS
 | 60 dB | 30 | 20.50 | 0.599 | 47.89 | 37.52 | 7.23 |
 | 70 dB | 30 | 20.48 | 0.590 | 39.84 | 36.00 | 7.18 |
 | 80 dB | 30 | 20.15 | 0.522 | 29.57 | 30.42 | 7.08 |
-| 90 dB | 26 | 17.64 | 0.321 | 21.14 | 21.20 | 6.97 |
+| 90 dB | 20 | 17.64 | 0.320 | 21.14 | 21.20 | 6.97 |
 
-选定 REDS 与全量数据的趋势一致。90 dB 只用第 1、3 次干净采集时，内容平均 PSNR 为 17.635 dB、SSIM 0.3198；纳入第 2 次中 6 张可靠配对帧后分别为 17.643 dB、0.3209。测试图的恒灰行条纹幅度由 0 dB 的 1.24 增至 90 dB 的 18.41 灰度级，表明高衰减下有明显结构化误差。竖条对比度保留量在各档约 0.34，棋盘格 PSNR 约 10.3—10.8 dB，随机灰度图约 10.7—11.0 dB：这些图案在低衰减时就有较大的固定重建损失，不能把其绝对 PSNR 当作纯噪声指标。随机图相邻差分保留量的上升主要与噪声增多一致，不能解释成细节恢复。详见 [`selected_condition_summary.csv`](analysis/results/attenuation_300ksps/selected_condition_summary.csv) 和 [`pattern_condition_summary.csv`](analysis/results/attenuation_300ksps/pattern_condition_summary.csv)。
+选定 REDS 与全量数据的趋势一致。90 dB 仅使用第 1、3 次采集，内容平均 PSNR 为 17.635 dB、SSIM 为 0.3198。测试图的恒灰行条纹幅度由 0 dB 的 1.24 增至 90 dB 的 18.41 灰度级，表明高衰减下有明显结构化误差。竖条对比度保留量在各档约 0.34，棋盘格 PSNR 约 10.3—10.8 dB，随机灰度图约 10.7—11.0 dB：这些图案在低衰减时就有较大的固定重建损失，不能把其绝对 PSNR 当作纯噪声指标。随机图相邻差分保留量的上升主要与噪声增多一致，不能解释成细节恢复。详见 [`selected_condition_summary.csv`](analysis/results/attenuation_300ksps/selected_condition_summary.csv) 和 [`pattern_condition_summary.csv`](analysis/results/attenuation_300ksps/pattern_condition_summary.csv)。
 
 ![选定图像](analysis/results/attenuation_300ksps/figures/04_selected_reds_quality.png)
 
@@ -66,9 +66,9 @@ IQ 方法沿用前期 Stage 1/2 的时窗和带宽口径，但首先对 **5 MSPS
 | 60 dB | 30 | 75.27 | 8.866×10⁻⁷ | 22.87 |
 | 70 dB | 30 | 65.36 | 8.806×10⁻⁸ | 22.17 |
 | 80 dB | 30 | 55.19 | 7.995×10⁻⁹ | 19.48 |
-| 90 dB | 32 | 45.12 | 7.052×10⁻¹⁰ | 13.98 |
+| 90 dB | 21 | 45.12 | 7.550×10⁻¹⁰ | 13.98 |
 
-REDS 的 152 组 IQ 均检出调制。90 dB 的 32 组中有 6 组 JSON 校准相位阶跃不再单调，其他档位没有。测试图在 80 dB 有 1 组、90 dB 有 3 组未检出调制，均对应恒灰弱调制图案；不能把“未检出”当作图像帧丢失。OBW95 随衰减减小，受到高频分量先跌入检测噪底的影响，**不能**据此宣称发射信号的物理带宽收窄。频谱结果见 [`iq_condition_summary.csv`](analysis/results/attenuation_300ksps/iq_condition_summary.csv)。
+纳入分析的 REDS **141 组 IQ** 均检出调制。90 dB 保留的 21 组中有 4 组 JSON 校准相位阶跃不再单调，其他档位没有。测试图在 80 dB 有 1 组、90 dB 有 3 组未检出调制，均对应恒灰弱调制图案；不能把“未检出”当作图像帧丢失。OBW95 随衰减减小，受到高频分量先跌入检测噪底的影响，**不能**据此宣称发射信号的物理带宽收窄。频谱结果见 [`iq_condition_summary.csv`](analysis/results/attenuation_300ksps/iq_condition_summary.csv)。
 
 ![150 kHz 下变频后的 REDS IQ 频谱](analysis/results/attenuation_300ksps/figures/07_reds_modulation_psd.png)
 
@@ -105,4 +105,4 @@ PYTHONPATH=analysis python3 analysis/attenuation_300_flat_iq.py
 MPLCONFIGDIR=/tmp/mpl-attenuation PYTHONPATH=analysis python3 analysis/attenuation_300_summarize.py
 ```
 
-逐帧主指标保存在 [`image_metrics.csv.gz`](analysis/results/attenuation_300ksps/image_metrics.csv.gz)，逐 IQ 指标在 [`iq_metrics.csv`](analysis/results/attenuation_300ksps/iq_metrics.csv)，其他表、12 组 PNG/PDF/SVG 图表在 [`attenuation_300ksps/`](analysis/results/attenuation_300ksps/) 中。代码入口说明见 [`analysis/README.md`](analysis/README.md)。
+逐帧主指标保存在 [`image_metrics.csv.gz`](analysis/results/attenuation_300ksps/image_metrics.csv.gz)，218 组纳入分析的逐 IQ 指标在 [`iq_metrics.csv`](analysis/results/attenuation_300ksps/iq_metrics.csv)，整次排除的 11 组另列于 [`excluded_acquisition_iq.csv`](analysis/results/attenuation_300ksps/excluded_acquisition_iq.csv)。其他表、12 组 PNG/PDF/SVG 图表在 [`attenuation_300ksps/`](analysis/results/attenuation_300ksps/) 中。代码入口说明见 [`analysis/README.md`](analysis/README.md)。

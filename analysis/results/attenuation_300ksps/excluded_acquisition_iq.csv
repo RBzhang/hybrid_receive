@@ -1,0 +1,12 @@
+attenuation_db,repeat,received_index,source_id,reason
+90,2,0,reds_90dB_r2_0000,ambiguous_frame_order_entire_acquisition
+90,2,1,reds_90dB_r2_0001,ambiguous_frame_order_entire_acquisition
+90,2,2,reds_90dB_r2_0002,ambiguous_frame_order_entire_acquisition
+90,2,3,reds_90dB_r2_0003,ambiguous_frame_order_entire_acquisition
+90,2,4,reds_90dB_r2_0004,ambiguous_frame_order_entire_acquisition
+90,2,5,reds_90dB_r2_0005,ambiguous_frame_order_entire_acquisition
+90,2,6,reds_90dB_r2_0006,ambiguous_frame_order_entire_acquisition
+90,2,7,reds_90dB_r2_0007,ambiguous_frame_order_entire_acquisition
+90,2,8,reds_90dB_r2_0008,ambiguous_frame_order_entire_acquisition
+90,2,9,reds_90dB_r2_0009,ambiguous_frame_order_entire_acquisition
+90,2,10,reds_90dB_r2_0010,ambiguous_frame_order_entire_acquisition

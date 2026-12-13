@@ -1,9 +1,4 @@
 attenuation_db,repeat,received_index,best_gt_number,best_corr,second_corr,reason,source_id
-90,2,0,1,0.8072838741173052,0.23322551420395635,extra_0000,reds_90dB_r2_0000
-90,2,1,1,0.5244702975498895,0.284576820569381,ambiguous_90db_repeat2,reds_90dB_r2_0001
-90,2,2,3,0.4929038978875227,0.4512847534193138,ambiguous_90db_repeat2,reds_90dB_r2_0002
-90,2,3,4,0.380096839957731,0.36423919738385546,ambiguous_90db_repeat2,reds_90dB_r2_0003
-90,2,4,5,0.45326325814544544,0.27574226219675846,ambiguous_90db_repeat2,reds_90dB_r2_0004
 90,3,0,1,0.8076631341067143,0.26011506825266406,extra_or_mismatched,reds_90dB_r3_0000
 0,3,0,,,,extra_pattern_frame,pattern_0dB_r3_0000
 70,2,0,,,,extra_pattern_frame,pattern_70dB_r2_0000

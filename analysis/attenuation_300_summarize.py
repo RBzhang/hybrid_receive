@@ -44,11 +44,16 @@ def run() -> None:
     selected = pd.read_csv(DEST / "selected_image_metrics.csv")
     patterns = pd.read_csv(DEST / "pattern_metrics.csv")
     iq = pd.read_csv(DEST / "iq_metrics.csv")
+    excluded = pd.read_csv(DEST / "excluded_acquisition_iq.csv")
     spatial = pd.read_csv(DEST / "spatial_scene_metrics.csv")
     gray = pd.read_csv(DEST / "conditional_gray_error.csv")
     flat = pd.read_csv(DEST / "flat_iq_capture_summary.csv")
-    if len(images) != 135_000 or len(selected) != 146 or len(patterns) != 75 or len(iq) != 229:
+    if (len(images) != 135_000 or len(selected) != 140 or len(patterns) != 75
+            or len(iq) != 218 or len(excluded) != 11):
         raise ValueError("unexpected input row counts")
+    if (((selected.attenuation_db == 90) & (selected.repeat == 2)).any()
+            or ((iq.kind == "reds") & (iq.attenuation_db == 90) & (iq.repeat == 2)).any()):
+        raise ValueError("ambiguous 90 dB REDS acquisition entered analysis")
     scenes = images.groupby(["attenuation_db", "scene"], as_index=False)[list(METRICS)].mean()
     scenes.to_csv(DEST / "scene_mean_metrics.csv", index=False)
     summary = []
@@ -120,18 +125,7 @@ def run() -> None:
             row[f"{name}_content_mean"], row[f"{name}_ci_lo"], row[f"{name}_ci_hi"] = ci_mean(by_content[name])
         selected_summary.append(row)
     pd.DataFrame(selected_summary).to_csv(DEST / "selected_condition_summary.csv", index=False)
-    subset90 = selected[(selected.attenuation_db == 90) & (selected.repeat != 2)]
-    pd.DataFrame([dict(attenuation_db=90, analysis="all_confident_pairs",
-                       captures=int((selected.attenuation_db == 90).sum()),
-                       content_mean_psnr=float(selected[selected.attenuation_db == 90]
-                                               .groupby("gt_number").psnr.mean().mean()),
-                       content_mean_ssim=float(selected[selected.attenuation_db == 90]
-                                               .groupby("gt_number").ssim.mean().mean())),
-                  dict(attenuation_db=90, analysis="clean_repeats_1_and_3",
-                       captures=len(subset90),
-                       content_mean_psnr=float(subset90.groupby("gt_number").psnr.mean().mean()),
-                       content_mean_ssim=float(subset90.groupby("gt_number").ssim.mean().mean()))
-                  ]).to_csv(DEST / "selected_90db_pairing_sensitivity.csv", index=False)
+    (DEST / "selected_90db_pairing_sensitivity.csv").unlink(missing_ok=True)
 
     pattern_summary = patterns.groupby(["attenuation_db", "pattern"]).agg(
         captures=("psnr", "size"), psnr_mean=("psnr", "mean"),
@@ -184,7 +178,7 @@ def run() -> None:
     flat_summary.to_csv(DEST / "flat_iq_condition_summary.csv", index=False)
 
     # Association is descriptive: windows within each run share acquisition
-    # conditions and several 90 dB run-2 frames could not be GT-paired.
+    # conditions. The ambiguous 90 dB acquisition is excluded throughout.
     joined = selected.merge(iq[["source_id", "carrier_to_padding_floor_db",
                                 "modulation_power_sample_units",
                                 "baseband_modulation_obw95_hz"]], on="source_id")
