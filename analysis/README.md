@@ -280,3 +280,25 @@ of each flat-pattern capture. The three independent IQ runs, rather than
 the 12 repeated groups, define the capture-level replication. See
 [`ATTENUATION_300KSPS_ANALYSIS_REPORT.md`](../ATTENUATION_300KSPS_ANALYSIS_REPORT.md)
 for results and the boundaries of interpretation.
+
+## Digital v2 receive campaign (2026-12-18)
+
+`digital_campaign_images.py` analyzes every GT-matched frame in the seven
+rate/attenuation conditions under `receivedImage/digital_REDS/` using the
+Stage-1 image metrics and decoded-byte bit differences. The IQ scripts pair
+the selected REDS and test images by fixed order, check all saved FC32
+windows, then mix each rate's actual IF (50/100/150/200 kHz) to baseband
+before Welch spectral analysis. `digital_campaign_spatial.py` measures error
+structure on one frame per scene. `digital_campaign_summary.py` aggregates
+270 scene units, pairs 85/90 dB conditions at rates with both levels, and
+generates tables and figures. Run them in this order:
+
+```bash
+PYTHONPATH=analysis python3 analysis/digital_campaign_images.py
+PYTHONPATH=analysis python3 analysis/digital_campaign_iq.py
+PYTHONPATH=analysis python3 analysis/digital_campaign_spatial.py
+MPLCONFIGDIR=/tmp/mpl-digital PYTHONPATH=analysis python3 analysis/digital_campaign_summary.py
+```
+
+See [`DIGITAL_CAMPAIGN_ANALYSIS_REPORT.md`](../DIGITAL_CAMPAIGN_ANALYSIS_REPORT.md)
+for results, IQ interpretation, and frame-selection limits.

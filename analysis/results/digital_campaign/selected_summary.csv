@@ -1,0 +1,5 @@
+rate_mbps,captures,perfect,mae_mean,ssim_mean
+1,30,30,0.0,1.0
+2,30,30,0.0,1.0
+3,30,30,0.0,1.0
+4,30,30,0.0,1.0
