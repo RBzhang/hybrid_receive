@@ -1,5 +1,8 @@
 # 300 kSPS 不同衰减条件下的图像与 IQ 分析
 
+补充采集的 **85 dB 全量 REDS 图像**及其与 80/90 dB 的配对结果见
+[`ATTENUATION_300KSPS_85DB_REPORT.md`](ATTENUATION_300KSPS_85DB_REPORT.md)。
+
 数据批次：`receivedImage/newsample/`、`receivedImage/new_IQ_REDS_select/`、`receivedImage/new_IQ_test/`。分析日期：2026-12-13。本文的 300 kSPS 指采集元数据中的图像像素/字节速率；IQ 原始采样率为 5 MSPS。档位名称 0、60、70、80、90 dB 是采集目录给出的衰减标签，不能据此单独计算无线链路的绝对信噪比。原始采集文件未被修改。
 
 ## 1. 数据清点与可比范围

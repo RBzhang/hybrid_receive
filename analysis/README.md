@@ -302,3 +302,12 @@ MPLCONFIGDIR=/tmp/mpl-digital PYTHONPATH=analysis python3 analysis/digital_campa
 
 See [`DIGITAL_CAMPAIGN_ANALYSIS_REPORT.md`](../DIGITAL_CAMPAIGN_ANALYSIS_REPORT.md)
 for results, IQ interpretation, and frame-selection limits.
+
+## Added 300 kSPS / 85 dB analog REDS frames (2026-12-19)
+
+`attenuation_300_85db.py` computes the same Stage-1 image and decoder
+metrics for all 27,000 GT-matched frames in `receivedImage/REDS_300K_85dB/`.
+`attenuation_300_85db_summary.py` pairs scene means with the earlier 80 and
+90 dB tables, then saves the bootstrap comparison, spatial diagnostics and
+figures in `analysis/results/attenuation_300ksps/`. Run them in that order;
+see [`ATTENUATION_300KSPS_85DB_REPORT.md`](../ATTENUATION_300KSPS_85DB_REPORT.md).
