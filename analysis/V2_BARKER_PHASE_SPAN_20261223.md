@@ -2,7 +2,14 @@
 
 The five `receivedImage/V2_IQ_shift*` directories were captured by
 `pm_rx_analog_v2_iq_gui.grc` at 5 MSps IQ and 500 kpixel/s. Four used the
-circulator (`ring`); `V2_IQ_shift10Mraw` used direct internal switching. The
+circulator (`ring`); `V2_IQ_shift10Mraw` used the serial switch path. According
+to the project lead, the circulator reception was over the air and the serial
+reception was wired. RX gain, excitation power, bias range, and switch
+model/shift-clock settings were matched, while external attenuation differed.
+These setup details were supplied by the project lead rather than recorded in
+the frame JSON. Specific per-run RF center frequency, sideband, gain, and
+attenuation values were not available in these CSVs. This mixed wired/OTA
+comparison is not a single-factor topology experiment. The
 measurement covers all 295 saved IQ/JSON frame pairs, each of which already
 passed receiver frame decoding. It characterizes the **received preamble's
 settled 0/255 phase separation**, not the full unwrapped IQ phase excursion or
@@ -23,6 +30,8 @@ median spans differ by at most 0.0136 rad (0.78°). The 1 MHz circulator set
 has the widest observed frame-to-frame spread; this table does not establish
 the cause. The decoder's independently stored nine-level calibration ramp
 shows nearly the same 0/255 spans, supporting the Barker-IQ measurements.
+The difference is a received phase contrast under these setups; it does not
+measure insertion loss, RF power efficiency, or packet error rate.
 
 ## Measurement
 
