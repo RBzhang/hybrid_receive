@@ -62,12 +62,12 @@ python3 analysis/v2_barker_phase_span.py \
 python3 analysis/summarize_v2_barker_phase_span_extra.py
 ```
 
-The first CSV has one record per new frame and is retained locally with the
-captures; it is **not published** to the analysis repository. The second
-command combines that local CSV with the **unchanged** original
+The first CSV has one record per new frame and is published at
+[`v2_barker_phase_span_extra_20261223.csv`](results/v2_barker_phase_span_extra_20261223.csv)
+with the user's explicit approval. The second command combines it with the
+**unchanged** original
 `analysis/results/v2_barker_phase_span_20261223.csv` into
 [`v2_barker_phase_span_comparison_20261223.csv`](results/v2_barker_phase_span_comparison_20261223.csv).
-Only the nine-group comparison CSV and this report are published. P10/P90
-are empirical linear percentiles of successful frames, not
+P10/P90 are empirical linear percentiles of successful frames, not
 confidence limits or independent experiment repetitions. Raw IQ and images
 stay local and are not part of the analysis repository.
