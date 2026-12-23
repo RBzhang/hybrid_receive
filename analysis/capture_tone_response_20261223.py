@@ -20,7 +20,13 @@ FREQUENCIES = {
     "1kHz": 1_000,
     "2khz": 2_000,
     "5khz": 5_000,
+    "6khz": 6_000,
+    "7khz": 7_000,
+    "8khz": 8_000,
+    "9khz": 9_000,
     "10khz": 10_000,
+    "12khz": 12_000,
+    "15khz": 15_000,
     "20kHz": 20_000,
 }
 CARRIER_HZ = 50_000  # pm_test_cap.grc if_freq
