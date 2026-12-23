@@ -85,11 +85,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", type=Path, default=Path("receivedImage"))
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--sets", nargs="+", default=SETS,
+                        help="capture directory names under --data-root")
     args = parser.parse_args()
     rows = []
-    for name in SETS:
+    for name in args.sets:
         paths = sorted((args.data_root / name).glob("*.json"))
+        if not paths:
+            raise FileNotFoundError(f"no JSON frames in {args.data_root / name}")
         for path in paths:
+            if not path.with_suffix(".bmp").is_file():
+                raise FileNotFoundError(path.with_suffix(".bmp"))
             rows.append(measure(path))
         subset = np.array([r["phase_span_rad"] for r in rows if r["dataset"] == name])
         if len(subset) != len(paths):
