@@ -1,5 +1,7 @@
 # Existing analog v2 data analysis
 
+> **Current evidence (2026-12-24):** This file retains the original reproduction commands. The [project-wide evidence index](https://github.com/RBzhang/Hybrid_video/blob/main/docs/evaluation/Current_Evidence_Status.md) distinguishes five-rate Stage 1–5, conducted attenuation/real-reference results, hardware characterization and the completed 0 dBm mixed OTA campaign. [Received OTA analysis](MIXED_V2_INITIAL_REPORT_20261224.md) is the acquisition-side report; [frozen inference and restricted IQ closeout](https://github.com/RBzhang/hybrid_compansation/blob/335cd75a37b8cf652b2e80a89c7d7408316f9680/docs/evaluation/OTA_Mixed_0dBm_Evaluation_Report_20261224.md) is complete. The master repository contains a byte-exact selected Stage 1–5 archive. No raw data has been regenerated.
+
 For the hardware design history and how circuit-level phase modulation relates to IF, protocol, and offline distortion metrics, see [Backscatter hardware](../BACKSCATTER_HARDWARE.md), [receiver implementation](../RECEIVER_IMPLEMENTATION.md), and [data guide](../RECEIVED_DATA_GUIDE.md). These scripts do not modify or independently characterize individual RF components.
 
 Run from repository root with Python 3, NumPy, Pillow, pandas and Matplotlib:

@@ -1,13 +1,12 @@
 # Hybrid digital–analog backscatter: hardware, receiver and measured data analysis
 
-> **2026-12-24 0 dBm 无线混合采集：** [最新报告（含正式配置、距离统计、独立CSV核查）](analysis/MIXED_V2_INITIAL_REPORT_20261224.md)。固定激励源和Tag、移动RX（0.5–2 m），400/410 MHz，标称天线3 dBi，20组2000帧。旧20 dBm结论仅保留历史，不纳入论文。等待冻结U1恢复及连续IQ切换分析。
+> **跨仓库当前证据与任务状态（2026-12-24）：** [统一入口](https://github.com/RBzhang/Hybrid_video/blob/main/docs/evaluation/Current_Evidence_Status.md)。本分支为正式接收分析源；[四档临时报告](https://github.com/RBzhang/hybrid_receive/tree/report/four-rates-exclude-200ksps)为200 kSPS IQ重新采集前的历史快照，不替代现行五档。正式硬件570帧/12频点、真实有线数字参考、等资源纯数字对照和实际0 dBm混合无线均已整合；原始数据、哈希与历史报告不变。
+
+> **2026-12-24 0 dBm 无线混合采集：** [最新报告（含正式配置、距离统计、独立CSV核查）](analysis/MIXED_V2_INITIAL_REPORT_20261224.md)。固定激励源和Tag、移动RX（0.5–2 m），400/410 MHz，标称天线3 dBi，20组2000帧。旧20 dBm结论仅保留历史，不纳入论文。冻结U1恢复与受限连续IQ分析已完成并进入三稿：[实验交付](https://github.com/RBzhang/hybrid_compansation/blob/335cd75a37b8cf652b2e80a89c7d7408316f9680/docs/evaluation/OTA_Mixed_0dBm_Evaluation_Report_20261224.md) · [主仓库整合](https://github.com/RBzhang/Hybrid_video/blob/main/paper/review/OTA_Mixed_0dBm_Integration_20261224.md)。F1/F2/F4/F5与受限F3通过；摄像头无同步GT仅定性，IQ只支持可见数字活动，不证明完整模拟时隙或硬件切换。
 
 > **2026-12-24 RF correction:** All reported experiments use 400 MHz CW excitation; +10 MHz shifted captures receive at 410 MHz, unshifted at 400 MHz. See [authoritative settings](RF_CONFIGURATION_CORRECTION_20261224.md). Historical GRC/JSON fields are preserved, not treated as measured RF settings.
 
-This repository contains the analysis code, measured statistics, and paper
-figures for the existing analog backscatter video captures. The results use
-135,000 successfully received REDS frames, their grayscale ground truth and
-decoder JSON, plus 75 selected raw IQ windows. No receiver, 35 kHz receive
+This repository contains the hardware, receiver and measured-link analysis. The original five-rate Stage 1–5 campaign uses 135,000 successfully received REDS analog frames, corresponding GT and decoder JSON, plus 75 selected raw IQ windows. The later conducted campaigns and independent mixed OTA campaign have separate identities: 297,000 analog and 189,000 digital receptions in the conducted/five-rate link study, and another 2,000 saved mixed OTA receptions. No receiver, 35 kHz receive
 filter, protocol, or decoder was changed to produce these results.
 
 ## System and documentation map
@@ -15,8 +14,7 @@ filter, protocol, or decoder was changed to produce these results.
 The research chain starts at the grayscale DAC/varactor reflection network,
 adds RF-switch frequency translation, and ends at the analog v2 receiver and
 measured-link analysis. The single-node capture–backscatter–receive–playback
-path is established; digital-keyframe and multi-node system benefits remain
-separate validation targets.
+path is established. Real-reference restoration, sparse-digital comparisons and actual mixed OTA reception have since been evaluated in separate campaigns; multi-node, calibrated resource/energy, and delivery-rate measurements remain unvalidated.
 
 | Document | Role |
 |---|---|
@@ -67,6 +65,4 @@ OBW95 under the stated noise, notch, and integration settings. Carrier-inclusive
 communication bandwidth. See the second-stage report for the sensitivity
 analysis and limits of this measurement.
 
-The digital keyframe in GOP comparisons is an **ideal GT keyframe**, not a
-received digital wireless frame. The available captures include successful
-analog receptions only and cannot establish a link-wide frame-loss rate.
+The digital reference in the original Stage 1–5 GOP diagnostics is an **ideal GT reference**, not a received digital frame. The later conducted real-reference evaluation and the actual 0 dBm mixed OTA campaign use received digital frames; these evidence families must not be mixed. Saved receptions without independent TX-attempt logs cannot establish a link-wide delivery or loss rate.
