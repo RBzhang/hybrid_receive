@@ -1,0 +1,60 @@
+{
+  "campaign_id": "ota_mixed_0dbm_20261224",
+  "source_commit": "35c669b3b02375c765797b8411abefe863db3aab",
+  "paper_policy": "sole selected OTA distance batch; exclude historical 20 dBm from integration",
+  "settings_provenance": "project lead confirmed RF, power, antenna gain and fixed TX/tag geometry; nominal 3/5 fps profile from report; unrecorded values null",
+  "tx_rf_hz": 400000000,
+  "rx_rf_hz": 410000000,
+  "rf_shift_hz": 10000000,
+  "tx_power_setting_dbm": 0,
+  "antenna_gain_nominal_dbi": {
+    "tx": 3,
+    "tag": 3,
+    "rx": 3
+  },
+  "geometry": {
+    "tx_fixed": true,
+    "tag_fixed": true,
+    "rx_moves": true,
+    "distance_axis": "tag_to_rx_m",
+    "tx_to_tag_m": null,
+    "rx_gain_db": null,
+    "external_attenuation_db": null,
+    "antenna_height_orientation_polarization": null
+  },
+  "distances_m": [
+    0.5,
+    1,
+    1.5,
+    2
+  ],
+  "reds_scenes": [
+    "249",
+    "252",
+    "258"
+  ],
+  "frames_per_group": 100,
+  "reference_interval": 10,
+  "profiles": [
+    {
+      "source": "reds/car",
+      "fps_config": 3,
+      "nominal_analog_ksps": 300,
+      "digital_mbps": 3,
+      "iq_sample_rate_hz": 15000000,
+      "digital_if_hz": 150000
+    },
+    {
+      "source": "car",
+      "fps_config": 5,
+      "nominal_analog_ksps": 500,
+      "digital_mbps": 4,
+      "iq_sample_rate_hz": 20000000,
+      "digital_if_hz": 250000
+    }
+  ],
+  "saved_iq_seconds_per_group": 11,
+  "iq_reference_plane": "digital branch after IF rotation, low-pass and any resampling",
+  "calibrated_rf_power": false,
+  "tx_attempt_ledger_verified": false
+}

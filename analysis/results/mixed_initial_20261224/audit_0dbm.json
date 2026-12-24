@@ -1,0 +1,20 @@
+{
+  "source_commit": "35c669b3b02375c765797b8411abefe863db3aab",
+  "source_sha256": {
+    "frames.csv": "c50cc1942c549f095dc124ddff7c7b613859fbc48a3e5b17d3543756fb34aa50",
+    "groups.csv": "f778ac1e5a1527df6e8e5270c702feef852c94ebe013a8dc217548227aa88813"
+  },
+  "groups": 20,
+  "frames": 2000,
+  "red_frames": 1200,
+  "car_frames": 800,
+  "analog_frames": 1800,
+  "digital_frames": 200,
+  "duplicate_saved_ids": 0,
+  "missing_saved_indices": 0,
+  "mode_schedule_mismatch": 0,
+  "group_summary_mismatch": 0,
+  "iq_complete_metadata_groups": 20,
+  "iq_seconds_metadata_total": 220,
+  "scope": "CSV internal consistency only. Source-frame identity, TX attempts, raw BMP/JSON/IQ and RF calibration not independently checked."
+}

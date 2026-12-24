@@ -1,5 +1,7 @@
 # Hybrid digital–analog backscatter: hardware, receiver and measured data analysis
 
+> **2026-12-24 0 dBm 无线混合采集：** [最新报告（含正式配置、距离统计、独立CSV核查）](analysis/MIXED_V2_INITIAL_REPORT_20261224.md)。固定激励源和Tag、移动RX（0.5–2 m），400/410 MHz，标称天线3 dBi，20组2000帧。旧20 dBm结论仅保留历史，不纳入论文。等待冻结U1恢复及连续IQ切换分析。
+
 > **2026-12-24 RF correction:** All reported experiments use 400 MHz CW excitation; +10 MHz shifted captures receive at 410 MHz, unshifted at 400 MHz. See [authoritative settings](RF_CONFIGURATION_CORRECTION_20261224.md). Historical GRC/JSON fields are preserved, not treated as measured RF settings.
 
 This repository contains the analysis code, measured statistics, and paper
