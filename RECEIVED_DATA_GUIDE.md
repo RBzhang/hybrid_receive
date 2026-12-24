@@ -1,5 +1,7 @@
 # 模拟 v2 图像接收数据说明
 
+> **2026-12-24 频率勘误：** 400 MHz CW 激励适用于全部实验，10 MHz 移频实际接收为 410 MHz。下文 405 MHz 仅为旧 GRC/JSON 记录字段，不代表真实 RF 中心。无移频接收为 400 MHz；见[统一频率设置](RF_CONFIGURATION_CORRECTION_20261224.md)。
+
 射频硬件的静态调相基准、串联频移问题及环形器优化见 [BACKSCATTER_HARDWARE.md](BACKSCATTER_HARDWARE.md)，接收实现见 [RECEIVER_IMPLEMENTATION.md](RECEIVER_IMPLEMENTATION.md)。本指南中的数据用于当前链路表征，不等同于不同硬件结构之间的配对实验。
 
 本文说明 `receivedImage/` 下的原图、接收图、解码元数据和 IQ 采样，以及它们与两套模拟 v2 接收流图的关系。统计基于当前目录实际文件；接收逻辑以 `pm_rx_analog_v2_gui.grc`、`pm_rx_analog_v2_iq_gui.grc`、`analog_v2_protocol.py`、`pm_rx_analog_v2.py` 和两个图像汇实现为准。这里的 **100～500 kSPS 是外部图像调制端的字节/像素速率**，不是 USRP 的 IQ 采样率；USRP RX 固定为 5 MSPS。
@@ -45,7 +47,7 @@ Barker-13 帧头（0/255）
 
 每个 Barker 码元和每级校准均保持 160 µs，故码元长度随速率从 16 增至 80 字节。每组前另重复该组首像素 160 µs，供模拟链路稳定；它不计入最终 320×240 图像。发送时奇数行反向扫描，解码后再反转恢复。12 个短标记包括最后一组之后的标记；它们用于逐组纠正采样时钟和检查整帧。
 
-两套 GRC 当前的 RX 链路相同：USRP RX2、405 MHz 中心频率、5 MSPS → 按 `if_freq` 反向旋转 → 35 kHz 截止/20 kHz 过渡的低通并 2 倍抽取 → 有理重采样到 `5 × pixel_rate` → 提取相位 → 模拟 v2 解码器。当前 GRC 的 `if_freq` 默认值为 **250 kHz**，TX 中心频率为 400 MHz；这些是文件中的当前默认设置，历史采集时的实际中频不能仅从现有 JSON 反推。诊断相位再 25 倍抽取后送 Qt，不进入同步决策。IQ 版另从 USRP RX 输出直接分叉，保存频移和低通之前的原始 IQ。
+两套历史 GRC 的 RX 链路相同：USRP RX2、记录字段 405 MHz 中心频率、5 MSPS → 按 `if_freq` 反向旋转 → 35 kHz 截止/20 kHz 过渡的低通并 2 倍抽取 → 有理重采样到 `5 × pixel_rate` → 提取相位 → 模拟 v2 解码器。当前 GRC 的 `if_freq` 默认值为 **250 kHz**，TX 中心频率为 400 MHz；这些是文件中的当前默认设置，历史采集时的实际中频不能仅从现有 JSON 反推。诊断相位再 25 倍抽取后送 Qt，不进入同步决策。IQ 版另从 USRP RX 输出直接分叉，保存频移和低通之前的原始 IQ。
 
 解码器先在相位流中寻找 Barker-13，相关门限 0.82；再在预测位置附近搜索 12 个 Barker-7，相关门限 0.72，搜索窗随像素率缩放。计算相关前会修复持续的约 π 相位突跳和渐进的 2π 滑移，并去除局部线性相位趋势。每组利用相邻标记估计实际每像素相位样本数，要求在 4.95～5.05；12 个短标记的相位基线拟合出每帧频偏，随后扣除漂移。九级校准检查相位与灰度的单调关系，逐组更新 0/255 相位端点，在像素中心插值取样并反转奇数行。只有整帧同步和校准通过后才保存 320×240 BMP；未通过的候选帧不会生成数据文件。同步只依赖波形，不依赖 `frame_start` 流标签。
 
@@ -55,7 +57,7 @@ Barker-13 帧头（0/255）
 
 - **PNG/BMP**：均为 320×240、8 位灰度，像素值 0～255。原图是基准；接收 BMP 是已做同步、频偏补偿、灰度校准和蛇形行复原的输出。
 - **JSON**：`pixel_rate_hz`、`phase_sample_rate_hz`、`chip_pixels` 等记录解码参数；`pilot_correlations` 为 12 个组标记相关值，`pilot_offsets_samples` 为相对预测位置的偏移，`last_samples_per_pixel` 是最后一组的时钟估计；`calibration_phase_radians`、`frequency_offset_hz`、`frequency_fit_residual_radians`、`corrected_phase_step_samples` 描述灰度与相位修正。`receive_REDS` JSON 只有解码信息，没有 IQ 样本位置。
-- **FC32**：IQ 版的原始 USRP 接收样本，小端交错复数 float32，每样本 8 字节。可用 `np.fromfile(path, dtype='<c8')` 读取；它不是已旋转、低通或抽样后的相位。IQ JSON 的 `iq_capture` 记录 5 MSPS 采样率、405 MHz 接收中心频率、绝对样本区间、估计帧头位置和窗口完整性。帧头位置是相位流映射得到的估计值，滤波/重采样延迟使其不能当作精确 RF 帧边界。
+- **FC32**：IQ 版的原始 USRP 接收样本，小端交错复数 float32，每样本 8 字节。可用 `np.fromfile(path, dtype='<c8')` 读取；它不是已旋转、低通或抽样后的相位。IQ JSON 的 `iq_capture` 记录 5 MSPS 采样率、405 MHz 历史接收中心字段、绝对样本区间、估计帧头位置和窗口完整性。帧头位置是相位流映射得到的估计值，滤波/重采样延迟使其不能当作精确 RF 帧边界。
 
 每个 IQ 窗口按 100,000 字节时隙截取，并在前后各留 2 ms（各 10,000 个 IQ 样本）。本批完整窗口在 100/200/300/400/500 kSPS 下分别有 5,020,000 / 2,520,000 / 1,686,667 / 1,270,000 / 1,020,000 个复数样本。目录只包含**成功解码帧**的 IQ 窗口，不是连续原始录波；单靠文件数量不能计算漏帧率。
 

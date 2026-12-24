@@ -1,5 +1,7 @@
 # Hybrid digital–analog backscatter: hardware, receiver and measured data analysis
 
+> **2026-12-24 RF correction:** All reported experiments use 400 MHz CW excitation; +10 MHz shifted captures receive at 410 MHz, unshifted at 400 MHz. See [authoritative settings](RF_CONFIGURATION_CORRECTION_20261224.md). Historical GRC/JSON fields are preserved, not treated as measured RF settings.
+
 This repository contains the analysis code, measured statistics, and paper
 figures for the existing analog backscatter video captures. The results use
 135,000 successfully received REDS frames, their grayscale ground truth and

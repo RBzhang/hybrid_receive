@@ -1,0 +1,9 @@
+# Actual RF configuration — authoritative update (2026-12-24)
+
+The project lead confirms that **all experimental RF/CW excitation is 400 MHz**. All previous and current experiments using the +10 MHz RF shift receive at **410 MHz** (upper sideband), including the serial and circulator 10 MHz tests and the mixed analog/digital OTA captures. No-shift receivers use 400 MHz (conducted video attenuation, shared unshifted phase-span reference, and conducted sinusoidal-bias response). For the 1/5/20 MHz hardware sweeps recorded independently, excitation is 400 MHz; nominal upper-sideband frequencies would be 401/405/420 MHz, but actual per-run RX centers and sideband selection beyond the confirmed 10 MHz setting are not independently archived.
+
+- The older analog v2 flowgraph/JSON fields TX 400 MHz / RX 405 MHz and the different old digital GRC/compiled Python fields (400/410 MHz) are historical file metadata. Do not interpret them as the actual +10 MHz RF configuration or infer a 5 MHz RF shift; do not overwrite originals. The unshifted conducted IQ JSON RX 400 MHz is consistent with the latest confirmation.
+- RF center, RF shift, digital IF (50–250 kHz depending on capture), pixel rate, and IQ sample rate are distinct. The current mixed 3 fps/5 fps digital IF is 150/250 kHz; its saved CF32 is already downconverted, so no additional digital IF rotation is required.
+- No raw IQ, images, GRC, decoder files, numerical results, or archived hash manifests have changed. The baseband/relative-shift analysis and existing figures remain valid; no new sample-level validation is claimed. Historical early wireless no-error observations do not imply an error-free current OTA campaign.
+
+See the [master repository correction](https://github.com/RBzhang/Hybrid_video/blob/main/docs/hardware/RF_Configuration_Correction_20261224.md).

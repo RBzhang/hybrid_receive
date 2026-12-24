@@ -1,5 +1,7 @@
 # 数字接收图像与 IQ 数据分析
 
+> **2026-12-24 频率补充：** 所有实验实际 CW 激励为 400 MHz；无移频有线衰减数字采集在 400 MHz，10 MHz 移频无线接收在 410 MHz。不同选定捕获的现有元数据及衰减未知口径不改写。参见[统一频率设置](RF_CONFIGURATION_CORRECTION_20261224.md)。
+
 分析批次：`receivedImage/digital_REDS/`、`digital_IQ_select/`、`digital_IQ_test/`。分析日期：2026-12-18。原始接收文件保持不变；脚本和产物位于 `analysis/digital_campaign_*.py` 与 `analysis/results/digital_campaign/`。
 
 ## 数据范围与配对

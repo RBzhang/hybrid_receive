@@ -1,5 +1,7 @@
 # 300 kSPS 不同衰减条件下的图像与 IQ 分析
 
+> **2026-12-24 频率补充：** 400 MHz 实际 CW 激励、无移频 400 MHz 接收，与本批 IQ JSON RX 中心字段一致。参见[统一频率设置](RF_CONFIGURATION_CORRECTION_20261224.md)。
+
 补充采集的 **85 dB 全量 REDS 图像**及其与 80/90 dB 的配对结果见
 [`ATTENUATION_300KSPS_85DB_REPORT.md`](ATTENUATION_300KSPS_85DB_REPORT.md)。
 

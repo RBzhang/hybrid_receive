@@ -1,5 +1,7 @@
 # Hybrid Digital–Analog Backscatter Video: analysis of existing analog captures
 
+> **2026-12-24 RF correction:** All reported experiments use 400 MHz CW excitation; +10 MHz shifted captures receive at 410 MHz, unshifted at 400 MHz. See [authoritative settings](RF_CONFIGURATION_CORRECTION_20261224.md). Historical GRC/JSON fields are preserved, not treated as measured RF settings.
+
 Hardware context: [Backscatter circuit design and optimization](BACKSCATTER_HARDWARE.md) documents the earlier static phase-span test, serial RF-switch translation limitation, and circulator-based mitigation. The measurements in this report characterize the current analog v2 link, not a paired hardware-topology comparison. Receiver processing is described in [RECEIVER_IMPLEMENTATION.md](RECEIVER_IMPLEMENTATION.md).
 
 ## Scope and reproducibility
@@ -167,7 +169,7 @@ The padding-to-payload carrier-bin power ratio is about 0.9–1.0 at the group
 medians: protocol zero fill is **not RF silence**. The 35 kHz cutoff is the
 fixed *digital receiver filter* setting, not a measured on-air OBW. All raw
 IQ observations are limited to the 5 MSPS sampled band, approximately
-±2.5 MHz around the recorded 405 MHz receive center. No claim is made about
+±2.5 MHz around the actual receive center. The historical JSON reported 405 MHz, whereas the confirmed +10 MHz configuration receives at 410 MHz. Spectral values are relative to baseband, not absolute RF. No claim is made about
 harmonics or images outside that band.
 
 Figures, regenerated with baseband modulation PSD and OBW95 where relevant:

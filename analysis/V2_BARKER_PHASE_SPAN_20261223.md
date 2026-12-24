@@ -1,5 +1,7 @@
 # Analog V2 Barker-13 preamble phase span under five frequency shifts
 
+> **2026-12-24 RF confirmation:** All excitation is 400 MHz; both the original serial wired and circulator OTA +10 MHz captures receive at 410 MHz. Other shifted per-run RX/sideband details remain unarchived. See [configuration correction](../RF_CONFIGURATION_CORRECTION_20261224.md). No statistics or IQ changed.
+
 The five `receivedImage/V2_IQ_shift*` directories were captured by
 `pm_rx_analog_v2_iq_gui.grc` at 5 MSps IQ and 500 kpixel/s. Four used the
 circulator (`ring`); `V2_IQ_shift10Mraw` used the serial switch path. According

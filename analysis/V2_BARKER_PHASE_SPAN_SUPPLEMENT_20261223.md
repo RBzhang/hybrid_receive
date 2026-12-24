@@ -1,5 +1,7 @@
 # Analog V2 Barker-13 phase span: four added shift captures
 
+> **2026-12-24 RF confirmation:** All nine groups use 400 MHz excitation; the shared unshifted group receives at 400 MHz; both +10 MHz captures receive at 410 MHz. Other per-run RX/sideband details remain unarchived. See [configuration correction](../RF_CONFIGURATION_CORRECTION_20261224.md).
+
 This supplement analyzes four new `receivedImage/` directories acquired with
 `pm_rx_analog_v2_iq_gui.grc`: `V2_IQ_shift_0M`, `V2_IQ_shift_1Mraw`,
 `V2_IQ_shift_5Mraw`, and `V2_IQ_shift_20Mraw`. Each saved JSON has a matching
